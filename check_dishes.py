@@ -1,13 +1,13 @@
 """Validate dishes.csv against stores.csv.
 
-Usage: python check_dishes.py [dishes.csv] [stores.csv]
+Usage: python check_dishes.py [data/dishes.csv] [data/stores.csv]
 """
 import csv
 import sys
 from collections import Counter
 
-dishes_path = sys.argv[1] if len(sys.argv) > 1 else "dishes.csv"
-stores_path = sys.argv[2] if len(sys.argv) > 2 else "stores.csv"
+dishes_path = sys.argv[1] if len(sys.argv) > 1 else "data/dishes.csv"
+stores_path = sys.argv[2] if len(sys.argv) > 2 else "data/stores.csv"
 
 with open(stores_path, encoding="utf-8", newline="") as f:
     store_ids = {r["store_id"] for r in csv.DictReader(f)}
