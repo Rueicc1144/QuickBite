@@ -1,0 +1,201 @@
+/* 依 docs/src/wf.css、wfw.css 的 wireframe 樣式；手機寬度優先，桌機置中顯示。 */
+* { box-sizing: border-box; }
+body { margin: 0; background: #e9e9e6; font: 14px/1.4 'Noto Sans TC', system-ui, sans-serif; color: #222; }
+a { color: inherit; text-decoration: none; }
+.hidden { display: none !important; }
+.center { text-align: center; }
+
+/* ---------- 顧客端外框 ---------- */
+#shell.phone { max-width: 480px; margin: 0 auto; min-height: 100vh; background: #f6f6f4;
+  display: flex; flex-direction: column; position: relative; box-shadow: 0 0 0 1px #d6d6d2; }
+#shell.phone #screen { flex: 1; padding-bottom: 72px; }
+#shell.wide #bottom-nav { display: none; }
+#shell.wide { min-height: 100vh; background: #f6f6f4; }
+
+.v { display: flex; border-top: 1px solid #ccc; background: #fff; height: 64px; position: fixed;
+  bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 480px; z-index: 20; }
+.v a { flex: 1; display: flex; align-items: center; justify-content: center; color: #555; }
+.v a.on { color: #A63F1F; font-weight: 700; }
+
+.h { min-height: 56px; padding: 6px 16px; display: flex; align-items: center; justify-content: space-between;
+  gap: 8px; background: #fff; border-bottom: 1px solid #ccc; position: sticky; top: 0; z-index: 5; }
+.h .ellipsis { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.spacer { width: 60px; }
+.bd { padding: 12px 16px; display: flex; flex-direction: column; gap: 12px; }
+.pad { padding: 0 16px; }
+.r { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; }
+.r.tight { min-height: 0; align-items: flex-start; }
+.m { font-size: 12px; color: #555; }
+.title { font-size: 20px; }
+.big-t { font-size: 18px; }
+
+/* 按鈕與標籤（觸控目標至少 44px） */
+.b { border: 1px solid #aaa; background: #fff; border-radius: 8px; padding: 6px 12px; font: inherit;
+  min-height: 44px; color: #222; display: inline-flex; align-items: center; justify-content: center;
+  cursor: pointer; white-space: nowrap; }
+.b.a { background: #A63F1F; border-color: #A63F1F; color: #fff; }
+.b.wide { width: 100%; }
+.b.dis, .b:disabled { background: #eee; border-style: dashed; color: #777; cursor: not-allowed; }
+.b.sq { width: 44px; padding: 0; font-size: 18px; }
+.c { border: 1px solid #aaa; border-radius: 999px; padding: 6px 14px; font: inherit; font-size: 14px;
+  background: #fff; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center;
+  cursor: pointer; color: #222; }
+.c.on { background: #27303A; border-color: #27303A; color: #fff; }
+.chip-row { display: flex; gap: 8px; padding: 10px 16px; overflow-x: auto; }
+.chip-link { max-width: 100%; white-space: normal; text-align: left; height: auto; }
+
+.g, .gs, .demo, .ref { display: inline-block; border-radius: 4px; padding: 1px 6px; font-size: 12px; }
+.g { background: #fbe9e3; color: #8a3b21; }
+.gs { background: #e3efe9; color: #2f5247; }
+.demo { background: #fff3c4; color: #6b5200; border: 1px dashed #b38f00; }
+.ref { background: #eceff1; color: #37474f; }
+.ok { color: #2f5247; font-weight: 600; }
+.warn { color: #8a5a00; font-weight: 600; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+.sec { background: #fff; border: 1px solid #aaa; border-radius: 12px; padding: 12px; display: flex;
+  flex-direction: column; gap: 8px; }
+.sec.accent { border-color: #A63F1F; }
+.sec.muted { background: #f3f3f1; }
+.f { border: 1px solid #aaa; border-radius: 8px; background: #fff; min-height: 44px; padding: 8px 12px;
+  color: #222; display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; }
+.f.input { font: inherit; }
+.row-link { cursor: pointer; font: inherit; text-align: left; }
+.cta { padding: 12px 16px; background: #fff; border-top: 1px solid #ccc; display: flex; gap: 12px;
+  position: sticky; bottom: 64px; z-index: 4; }
+.cta .b { flex: 1; }
+.cta.flat { position: static; border-top: 0; padding: 12px 0 0; }
+
+/* 餐點卡片 */
+.sc { background: #fff; border: 1px solid #aaa; border-radius: 12px; padding: 8px; display: flex;
+  flex-direction: column; gap: 6px; min-width: 0; }
+.sc .name { font-size: 15px; }
+.sc.lead .name { font-size: 16px; }
+.card-link { display: flex; flex-direction: column; gap: 4px; }
+.meta { display: flex; flex-wrap: wrap; gap: 4px 10px; }
+.i { background: #e3e6e8; border-radius: 8px; color: #555; font-size: 12px; display: flex;
+  align-items: center; justify-content: center; position: relative; }
+.i .ph { margin: auto; }
+.i .d { position: absolute; left: 6px; top: 6px; }
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.banner { margin: 8px 16px 0; padding: 8px 12px; background: #fff3c4; border-radius: 8px; display: flex;
+  align-items: center; justify-content: space-between; gap: 8px; }
+
+/* 空狀態 */
+.empty { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px; padding-top: 24px; }
+
+/* 單選、複選標籤（Dash 4：labelClassName 套在文字 span，選取狀態在 label[aria-selected]） */
+.chips .dash-options-list-option-wrapper, .s .dash-options-list-option-wrapper,
+.list-radio .dash-options-list-option-wrapper, .sw-check .dash-options-list-option-wrapper,
+.ack .dash-options-list-option-wrapper { position: absolute; opacity: 0; width: 1px; height: 1px; overflow: hidden; }
+.chips, .s, .list-radio, .sw-check { gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; }
+.chips label, .s label, .list-radio label, .sw-check label { display: flex; margin: 0; padding: 0; cursor: pointer; }
+.chips label[aria-selected="true"] .c { background: #27303A; border-color: #27303A; color: #fff; }
+.chips label[aria-selected="true"] .c::after { content: " ✓"; white-space: pre; }
+.s { display: flex; border: 1px solid #aaa; border-radius: 8px; overflow: hidden; gap: 0; }
+.s label { flex: 1; }
+.s .seg { flex: 1; min-height: 44px; display: flex; align-items: center; justify-content: center;
+  background: #fff; padding: 0 8px; text-align: center; }
+.s label + label .seg { border-left: 1px solid #ddd; }
+.s label[aria-selected="true"] .seg { background: #27303A; color: #fff; font-weight: 700; }
+.list-radio { display: flex; flex-direction: column; }
+.list-radio label { width: 100%; }
+.list-radio .f { justify-content: flex-start; }
+.list-radio .f::before { content: "○"; margin-right: 8px; }
+.list-radio label[aria-selected="true"] .f { border-color: #A63F1F; font-weight: 700; }
+.list-radio label[aria-selected="true"] .f::before { content: "●"; color: #A63F1F; }
+
+/* 開關：文字「開／關」標示狀態 */
+.sw-check { flex: none; }
+.sw-check .sw { width: 64px; height: 32px; border-radius: 16px; background: #bbb; display: block;
+  position: relative; flex: none; }
+.sw-check .sw::before { content: "關"; position: absolute; right: 13px; top: 0; line-height: 32px;
+  font-size: 13px; font-weight: 700; color: #222; }
+.sw-check .sw::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px;
+  border-radius: 50%; background: #fff; }
+.sw-check label[aria-selected="true"] .sw { background: #A63F1F; }
+.sw-check label[aria-selected="true"] .sw::before { content: "開"; left: 11px; right: auto; color: #fff; }
+.sw-check label[aria-selected="true"] .sw::after { left: auto; right: 4px; }
+
+/* 底部面板 */
+.sheet { display: none; }
+.sheet.open { display: block; position: fixed; inset: 0; z-index: 50; }
+.backdrop { position: absolute; inset: 0; background: rgba(39, 48, 58, .55); }
+.sheet-panel { position: absolute; left: 50%; transform: translateX(-50%); bottom: 0; width: 100%;
+  max-width: 480px; max-height: 88vh; overflow-y: auto; background: #fff; border-radius: 16px 16px 0 0;
+  padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.sheet-body { display: flex; flex-direction: column; gap: 12px; }
+.kcal-dd { width: 110px; }
+.time-dd { width: 120px; }
+
+/* 餐點詳情 */
+.bx { display: flex; gap: 8px; }
+.bx > div { flex: 1; border: 1px solid #aaa; border-radius: 8px; padding: 8px 4px; text-align: center;
+  font-size: 12px; color: #555; background: #fff; }
+.bx b { display: block; font-size: 16px; color: #222; }
+.mine { color: #A63F1F; font-size: 12px; margin-left: 4px; }
+.mine-row { background: #fdf3ef; border-radius: 6px; padding: 0 6px; }
+.alert { background: #fbe9e3; color: #8a3b21; border-left: 4px solid #A63F1F; border-radius: 6px;
+  padding: 8px 10px; font-weight: 600; }
+.alert.soft { background: #fff6e0; color: #6b4a00; border-left-color: #c98a00; }
+.toast { background: #e3efe9; color: #2f5247; border-radius: 6px; padding: 8px 10px; }
+
+/* 確認訂單 */
+.stack { display: flex; flex-direction: column; gap: 8px; }
+.inline-input { border: 0; font: inherit; text-align: right; min-width: 0; background: transparent; }
+.wide-input { flex: 1; }
+.stepper { display: flex; align-items: center; gap: 4px; }
+.qty { min-width: 36px; text-align: center; font-size: 18px; }
+.ack label { display: flex; gap: 8px; align-items: center; min-height: 44px; font-weight: 600; }
+
+/* 訂單追蹤 */
+.st4 { display: flex; gap: 4px; }
+.st4 div { flex: 1; border-top: 4px solid #ccc; padding-top: 6px; font-size: 12px; color: #555; text-align: center; }
+.st4 .done { border-color: #e8a48e; }
+.st4 .on { border-color: #DE6B48; color: #222; font-weight: 700; }
+.status-line { font-weight: 700; }
+.big { font-size: 44px; font-weight: 700; letter-spacing: 4px; text-align: center; }
+.qr { width: 112px; height: 112px; margin: 0 auto; border: 1px solid #aaa; }
+
+/* 地圖 */
+.map-page { display: flex; flex-direction: column; height: calc(100vh - 64px); }
+.map-wrap { flex: 1; position: relative; min-height: 300px; }
+.map-back { position: absolute; left: 12px; top: 12px; z-index: 1000; }
+.map-panel { background: #fff; border-radius: 16px 16px 0 0; padding: 16px; border-top: 1px solid #aaa;
+  display: flex; flex-direction: column; gap: 8px; max-height: 45vh; overflow-y: auto; }
+.pin-wrap { background: transparent; border: 0; }
+.pin { width: 64px; height: 36px; border-radius: 18px; background: #27303A; color: #fff; font-size: 13px;
+  font-weight: 700; display: flex; align-items: center; justify-content: center; border: 2px solid #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .4); cursor: pointer; }
+.pin.on { background: #A63F1F; }
+
+/* ---------- 店家後台（桌面） ---------- */
+.w { display: flex; min-height: 100vh; }
+.sb { width: 220px; background: #27303A; color: #fff; padding: 16px; display: flex; flex-direction: column;
+  gap: 4px; flex: none; }
+.lg { padding: 8px 12px 16px; }
+.lg-t { font-size: 18px; font-weight: 700; }
+.lg-s { font-size: 12px; color: #c8ced4; }
+.sb a { display: flex; min-height: 44px; align-items: center; padding: 0 12px; border-radius: 8px; color: #e1e5e9; }
+.sb a.on { background: #fff; color: #27303A; font-weight: 700; }
+.mn { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.tb { min-height: 64px; padding: 8px 24px; background: #fff; border-bottom: 1px solid #ccc; display: flex;
+  align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.ct { padding: 20px 24px; display: flex; flex-direction: column; gap: 16px; }
+.fl { display: flex; gap: 8px; align-items: center; }
+.fl.wrap { flex-wrap: wrap; }
+.tx { font-size: 12px; color: #555; }
+.store-dd { width: 240px; }
+.tabs { min-width: 420px; }
+.t { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid #aaa; }
+.t th { text-align: left; padding: 10px 12px; background: #eee; font-size: 12px; color: #555; }
+.t td { padding: 8px 12px; border-top: 1px solid #ddd; height: 56px; vertical-align: middle; }
+.empty-row { padding: 24px; background: #fff; border: 1px solid #aaa; border-radius: 8px; }
+
+@media (max-width: 760px) {
+  .w { flex-direction: column; }
+  .sb { width: auto; flex-direction: row; align-items: center; }
+  .tabs { min-width: 0; width: 100%; }
+  .t { display: block; overflow-x: auto; }
+}

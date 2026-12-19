@@ -1,0 +1,161 @@
+"""共用 UI 元件：卡片、標籤、面板、開關。
+
+文案規則：不出現備餐時間或等待時間，不說「免排隊」或「保證安全」。
+"""
+from __future__ import annotations
+
+import math
+from urllib.parse import quote
+
+from dash import dcc, html
+
+from services import catalog as cat
+
+# 高蛋白・低熱量標籤的門檻【假設】
+HIGH_PROTEIN_G = 25
+LOW_KCAL = 500
+
+
+def is_num(v) -> bool:
+    return v is not None and not (isinstance(v, float) and math.isnan(v))
+
+
+def fmt_num(v, unit="") -> str:
+    if not is_num(v):
+        return "—"
+    return f"{v:g}{unit}" if float(v) != int(v) else f"{int(v)}{unit}"
+
+
+def price(v) -> str:
+    return f"NT${int(v)}"
+
+
+def rating_text(v) -> str:
+    return f"★ {v:.1f}" if is_num(v) else "★ —"
+
+
+def walk_text(walk_min) -> str:
+    return f"步行 {walk_min} 分" if walk_min is not None else ""
+
+
+def header(*children, left=None):
+    return html.Div([left, *children] if left is not None else list(children), className="h")
+
+
+def back_button(href="/"):
+    return dcc.Link("‹ 返回", href=href, className="b")
+
+
+def tag(text, kind="g"):
+    """kind：g 警示（橘）、gs 合作（綠）、demo 示範資料、ref 僅供參考。"""
+    return html.Span(text, className=kind)
+
+
+def data_tags(d: dict) -> list:
+    """示範資料、僅供參考、價格以店家為準 等標示。"""
+    out = []
+    if d.get("is_demo"):
+        out.append(tag("示範資料", "demo"))
+    if not d.get("is_partner"):
+        out.append(tag("僅供參考", "ref"))
+    if not d.get("is_demo"):
+        out.append(tag("價格以店家為準", "ref"))
+    return out
+
+
+def badge(kind: str, text: str):
+    cls = {"ok": "ok", "warn": "warn", "bad": "g"}[kind]
+    return html.Span(text, className=cls)
+
+
+def nutrition_line(d: dict) -> list:
+    if d.get("nutrition_unlabeled") or not d.get("has_nutrition"):
+        return [html.Span("營養未標示", className="warn")]
+    return [html.Span(f"蛋白質 {fmt_num(d['protein_g'], 'g')}"), html.Span(f"{fmt_num(d['kcal'])} kcal")]
+
+
+def store_chip(d: dict):
+    text = d["store_name"]
+    w = walk_text(d.get("walk_min"))
+    if w:
+        text += f"・{w}"
+    return dcc.Link(f"{text} ›", href=f"/map?store={d['store_id']}", className="c chip-link",
+                    title="在地圖上查看這家店")
+
+
+def is_high_protein_low_kcal(d: dict) -> bool:
+    return bool(d.get("has_nutrition")) and d["protein_g"] >= HIGH_PROTEIN_G and d["kcal"] <= LOW_KCAL
+
+
+def dish_card(d: dict, big: bool = False):
+    img_children = []
+    if big and is_high_protein_low_kcal(d):
+        img_children.append(tag("高蛋白・低熱量", "g d"))
+    img_children.append(html.Span("餐點圖片", className="ph"))
+    meta = nutrition_line(d) + [badge(k, t) for k, t in d.get("badges", [])]
+    return html.Div([
+        dcc.Link([
+            html.Div(img_children, className="i", style={"height": "130px" if big else "72px"}),
+            html.Div([html.B(d["name"], className="name"), html.B(price(d["price_twd"]))],
+                     className="r tight"),
+            html.Div(meta, className="m meta"),
+        ], href=f"/dish/{d['dish_id']}", className="card-link"),
+        html.Div(data_tags(d), className="tags") if data_tags(d) else None,
+        html.Div(store_chip(d)),
+    ], className="sc lead" if big else "sc")
+
+
+def sheet(sheet_id: str, title: str, body: list, footer=None, open_=False):
+    """底部面板：背景調暗，點空白處或「關閉」可關閉。"""
+    return html.Div([
+        html.Div(id=f"{sheet_id}-backdrop", className="backdrop", n_clicks=0),
+        html.Div([
+            html.Div([html.B(title, style={"fontSize": "18px"}),
+                      html.Button("關閉", id=f"{sheet_id}-close", className="b", n_clicks=0)], className="r"),
+            html.Div(body, className="sheet-body"),
+            footer,
+        ], className="sheet-panel"),
+    ], id=sheet_id, className="sheet open" if open_ else "sheet")
+
+
+def chips(component_id, options, value, multi=False):
+    """標籤式單選／複選（觸控目標 ≥ 44px）。"""
+    cls = "chips"
+    if multi:
+        return dcc.Checklist(id=component_id, options=options, value=value, className=cls,
+                             inline=True, labelClassName="c")
+    return dcc.RadioItems(id=component_id, options=options, value=value, className=cls,
+                          inline=True, labelClassName="c")
+
+
+def segmented(component_id, options, value):
+    return dcc.RadioItems(id=component_id, options=options, value=value, className="s",
+                          inline=True, labelClassName="seg")
+
+
+def switch(component_id, label, desc, value: bool):
+    """開關：用文字「開／關」標示狀態，不只靠顏色。"""
+    return html.Div([
+        html.Div([html.B(label), html.Div(desc, className="m")]),
+        dcc.Checklist(id=component_id, options=[{"label": "", "value": "on"}],
+                      value=["on"] if value else [], className="sw-check", labelClassName="sw"),
+    ], className="r")
+
+
+ALLERGEN_OPTIONS = [{"label": label, "value": key} for key, label in cat.ALLERGENS]
+
+
+def allergen_state_view(state: str):
+    if state == cat.FREE:
+        return html.Span("✓ 不含", className="ok")
+    if state == cat.CONTAINS:
+        return html.Span("⚠ 含有", className="g")
+    return html.Span("？ 未確認（無標註依據）", className="m")
+
+
+def nav_url(address: str) -> str:
+    """導航前往：開啟地圖 App 的路線規劃（只是連結，不抓取任何資料）。"""
+    return f"https://www.google.com/maps/dir/?api=1&destination={quote(address)}"
+
+
+SAFETY_NOTE = "資料為團隊依公開菜單標註，依標註結果過濾；嚴重過敏者請向店家再確認。"
