@@ -305,3 +305,17 @@ body.is-offline .sc::after { content: "需要連線才能預訂"; font-size: 12p
   border: 1px solid #ddd; border-radius: 8px; background: #fff; }
 .qr-text { display: block; word-break: break-all; font-size: 11px; color: #555; padding: 4px 0; }
 .two-btn > * { flex: 1; }
+
+/* ---------- 平台總覽 ---------- */
+.kp8 .k b { font-size: 24px; }
+.g3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 16px; }
+.att-row { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: center;
+  border-bottom: 1px solid #eee; padding-bottom: 8px; }
+.att-row .tags { grid-column: 1; }
+.att-row button { grid-row: 1 / span 2; grid-column: 2; }
+.table-scroll { overflow-x: auto; }
+.t.compact td { height: 44px; padding: 6px 10px; font-size: 13px; white-space: nowrap; }
+.t.compact th { white-space: nowrap; }
+.detail-pn { border-color: #27303A; }
+@media (max-width: 900px) { .g3 { grid-template-columns: 1fr; } }
+.note-row td { background: #fffbea; }

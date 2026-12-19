@@ -8,7 +8,7 @@ from components import ui
 from components.state import ADMIN
 from services.admin import APP_STATUS_LABEL, OVERDUE_WORKDAYS
 
-dash.register_page(__name__, path="/admin", title="快行食客｜入駐審核")
+dash.register_page(__name__, path="/admin/review", title="快行食客｜入駐審核")
 
 TABS = ["reviewing", "need_docs", "approved", "rejected"]
 

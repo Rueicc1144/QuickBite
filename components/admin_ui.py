@@ -5,7 +5,8 @@ import flask
 from dash import Input, Output, callback, dcc, html, no_update
 from dash.exceptions import PreventUpdate
 
-NAV = [("review", "/admin", "入駐審核"), ("partners", "/admin/partners", "合作店家"),
+NAV = [("overview", "/admin", "平台總覽"), ("review", "/admin/review", "入駐審核"),
+       ("partners", "/admin/partners", "合作店家"),
        ("reports", "/admin/reports", "標註回報"), ("audit", "/admin/audit", "操作紀錄")]
 
 

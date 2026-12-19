@@ -367,6 +367,22 @@ class OrderService:
                 "SELECT order_id FROM orders WHERE user_id=? ORDER BY created_at DESC, order_id DESC", (user_id,))]
             return [self._row(c, i) for i in ids]
 
+    def list_all(self, since: str | None = None) -> list[dict]:
+        """全平台訂單（管理端匯總用）。since：ISO 日期，只取該日之後建立的訂單。"""
+        self.sweep()
+        with self._conn() as c:
+            q, args = "SELECT order_id FROM orders", []
+            if since:
+                q, args = q + " WHERE created_at >= ?", [since]
+            ids = [r[0] for r in c.execute(q + " ORDER BY created_at, order_id", args)]
+            return [self._row(c, i) for i in ids]
+
+    def ratings(self) -> dict[str, tuple[float, int]]:
+        """各店平均星等與則數。"""
+        with self._conn() as c:
+            return {r[0]: (round(r[1], 1), r[2]) for r in c.execute(
+                "SELECT store_id, AVG(rating), COUNT(*) FROM reviews GROUP BY store_id")}
+
     # ---------- 店家端 ----------
     def list_for_store(self, store_id: str, statuses=None) -> list[dict]:
         self.sweep()

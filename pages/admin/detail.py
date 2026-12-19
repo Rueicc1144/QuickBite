@@ -20,7 +20,7 @@ def layout(app_id=None, **_):
     if not acc:
         return aui.login_required()
     a = ADMIN.get_application(app_id)
-    back = dcc.Link("‹ 回審核列表", href="/admin", className="b")
+    back = dcc.Link("‹ 回審核列表", href="/admin/review", className="b")
     if a is None:
         return aui.shell("review", html.B("審核申請"), html.Div("找不到這筆申請。", className="pn"), acc, back)
     f = a["data"]

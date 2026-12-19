@@ -11,7 +11,7 @@ from datetime import date, datetime, timedelta
 from . import catalog as cat
 from .auth import hash_password
 from .merchant import MerchantService
-from .orders import ACTIVE, OrderError
+from .orders import ACTIVE, TIMEOUT_REASON, OrderError
 
 APP_STATUS_LABEL = {"reviewing": "待審核", "need_docs": "待補件", "approved": "已通過", "rejected": "已退回"}
 CHECKLIST = [
@@ -293,3 +293,172 @@ class AdminService:
     def audit(self, limit: int = 200) -> list[dict]:
         with self._conn() as c:
             return [dict(r) for r in c.execute("SELECT * FROM audit_logs ORDER BY log_id DESC LIMIT ?", (limit,))]
+
+
+# ---------- 平台總覽（所有店家） ----------
+# 「需要處理」的門檻【假設】
+REJECT_RATE_ALERT = 0.2        # 拒單率（含逾時）≥ 20%
+REJECT_MIN_ORDERS = 5          # 至少 5 筆訂單才計算拒單率，避免樣本太少
+TIMEOUT_ALERT_7D = 2           # 近 7 日逾時自動退款 ≥ 2 筆
+COMPLETENESS_ALERT = 80        # 合作店家過敏原標註完整度 < 80%
+PAID_STATUSES = ("placed", "accepted", "preparing", "ready", "delivering", "completed", "no_show")
+
+
+def _is_rejected(o) -> bool:
+    return bool(o.get("reject_reason")) and o["status"] in ("rejected", "refunded")
+
+
+def store_type_label(s: dict) -> str:
+    if s["is_partner"]:
+        return "合作店家"
+    return "非合作（示範）" if s["is_demo"] else "真實店家（僅供參考）"
+
+
+def coord_status(s: dict, overlap: set) -> str:
+    lat = s.get("lat")
+    if lat is None or lat != lat:
+        return "缺座標"
+    if s["store_id"] in overlap:
+        return "與其他店家重疊"
+    if "待人工抽查" in (s.get("source_note") or "") or "座標待補" in (s.get("source_note") or ""):
+        return "待人工核對"
+    return "正常"
+
+
+class PlatformStats:
+    """平台總覽的匯總計算。只產生店家層級的數字，不含任何顧客個資。"""
+
+    def __init__(self, admin: AdminService, orders, now=datetime.now):
+        self.a, self.orders, self._now = admin, orders, now
+
+    def _open_reports(self) -> dict[str, int]:
+        with self.a._conn() as c:
+            return {r[0]: r[1] for r in c.execute(
+                "SELECT store_id, COUNT(DISTINCT dish_id || allergen) FROM allergen_reports"
+                " WHERE status IN ('open', 'store_review') GROUP BY store_id")}
+
+    def store_rows(self) -> list[dict]:
+        today = self._now().date()
+        month = today.strftime("%Y-%m")
+        week_start = (today - timedelta(days=6)).isoformat()
+        stores = cat.list_stores()
+        all_orders = self.orders.list_all()
+        by_store: dict[str, list[dict]] = {}
+        for o in all_orders:
+            by_store.setdefault(o["store_id"], []).append(o)
+        ratings = self.orders.ratings()
+        reports = self._open_reports()
+        coords: dict[tuple, list[str]] = {}
+        for s in stores:
+            if s.get("lat") == s.get("lat") and s.get("lat") is not None:
+                coords.setdefault((round(s["lat"], 5), round(s["lng"], 5)), []).append(s["store_id"])
+        overlap = {sid for ids in coords.values() if len(ids) > 1 for sid in ids}
+        rows = []
+        for s in stores:
+            sid = s["store_id"]
+            orders = [o for o in by_store.get(sid, []) if o["status"] != "pending_payment"]
+            month_orders = [o for o in orders if o["created_at"][:7] == month]
+            dishes = cat.store_dishes(sid)
+            cells = len(dishes) * len(cat.ALLERGEN_KEYS)
+            known = sum(d[f"allergen_{k}"] != cat.UNKNOWN for d in dishes for k in cat.ALLERGEN_KEYS)
+            rejected = [o for o in month_orders if _is_rejected(o)]
+            timeouts_7d = sum(1 for o in orders if o.get("reject_reason") == TIMEOUT_REASON
+                              and o["created_at"][:10] >= week_start)
+            avg, n_reviews = ratings.get(sid, (None, 0))
+            suspended, accepting = bool(s.get("suspended")), bool(s.get("accepting", True))
+            if not s["is_partner"]:
+                status = "僅供參考"
+            elif suspended:
+                status = "平台暫停合作"
+            elif not accepting:
+                status = "今日暫停接單"
+            else:
+                status = "接單中"
+            rows.append({
+                "store_id": sid, "name": s["name"], "type": store_type_label(s), "is_partner": s["is_partner"],
+                "is_demo": s["is_demo"], "status": status,
+                "today_orders": sum(o["created_at"][:10] == today.isoformat() for o in orders),
+                "month_orders": len(month_orders),
+                "month_revenue": sum(o["total"] for o in month_orders if o["status"] in PAID_STATUSES),
+                "reject_rate": round(len(rejected) / len(month_orders), 2) if len(month_orders) >= REJECT_MIN_ORDERS
+                else None,
+                "rejected": len(rejected), "timeouts_7d": timeouts_7d,
+                "no_show": sum(o["status"] == "no_show" for o in month_orders),
+                "waiting": sum(o["status"] == "placed" for o in orders),
+                "rating": avg, "reviews": n_reviews, "source_rating": s.get("rating"),
+                "dish_count": len(dishes),
+                "completeness": round(100 * known / cells) if cells else None,
+                "nutrition_pct": round(100 * sum(bool(d["has_nutrition"]) for d in dishes) / len(dishes))
+                if dishes else None,
+                "open_reports": reports.get(sid, 0),
+                "coord": coord_status(s, overlap),
+            })
+        return rows
+
+    @staticmethod
+    def attention(rows: list[dict]) -> list[dict]:
+        """需要平台處理的店家與原因。"""
+        out = []
+        for r in rows:
+            reasons = []
+            if r["reject_rate"] is not None and r["reject_rate"] >= REJECT_RATE_ALERT:
+                reasons.append(f"本月拒單率 {round(r['reject_rate'] * 100)}%")
+            if r["timeouts_7d"] >= TIMEOUT_ALERT_7D:
+                reasons.append(f"近 7 日逾時未接單 {r['timeouts_7d']} 筆")
+            if r["open_reports"]:
+                reasons.append(f"待處理標註回報 {r['open_reports']} 項")
+            if r["is_partner"] and r["completeness"] is not None and r["completeness"] < COMPLETENESS_ALERT:
+                reasons.append(f"過敏原標註完整度 {r['completeness']}%")
+            if r["coord"] != "正常":
+                reasons.append(f"座標{r['coord']}")
+            if reasons:
+                out.append({"store_id": r["store_id"], "name": r["name"], "type": r["type"], "reasons": reasons})
+        # 會影響食安與下單的排前面，座標問題排後面
+        return sorted(out, key=lambda x: all(t.startswith("座標") for t in x["reasons"]))
+
+    def summary(self, rows: list[dict]) -> dict:
+        today = self._now().date()
+        orders = [o for o in self.orders.list_all(since=(today - timedelta(days=6)).isoformat())
+                  if o["status"] != "pending_payment"]
+        todays = [o for o in orders if o["created_at"][:10] == today.isoformat()]
+        partners = [r for r in rows if r["is_partner"]]
+        apps = self.a.application_summary()
+        days = [(today - timedelta(days=d)).isoformat() for d in range(6, -1, -1)]
+        return {
+            "partners": len(partners),
+            "active": sum(r["status"] == "接單中" for r in partners),
+            "paused": sum(r["status"] == "今日暫停接單" for r in partners),
+            "suspended": sum(r["status"] == "平台暫停合作" for r in partners),
+            "today_orders": len(todays),
+            "today_revenue": sum(o["total"] for o in todays if o["status"] in PAID_STATUSES),
+            "waiting": sum(o["status"] == "placed" for o in orders),
+            "today_timeouts": sum(o.get("reject_reason") == TIMEOUT_REASON for o in todays),
+            "today_no_show": sum(o["status"] == "no_show" for o in todays),
+            "pending_apps": apps["reviewing"] + apps["need_docs"],
+            "open_reports": self.a.report_counts()["open"],
+            "trend": [(d[5:], sum(o["created_at"][:10] == d for o in orders)) for d in days],
+        }
+
+    def store_detail(self, store_id: str) -> dict | None:
+        s = cat.get_store(store_id)
+        if s is None:
+            return None
+        since = (self._now().date() - timedelta(days=29)).isoformat()
+        orders = [o for o in self.orders.list_for_store(store_id) if o["created_at"][:10] >= since]
+        dist: dict[str, int] = {}
+        for o in orders:
+            label = "店家拒單" if _is_rejected(o) else o["status_label"]
+            dist[label] = dist.get(label, 0) + 1
+        dish_ids = {d["dish_id"] for d in cat.store_dishes(store_id)}
+        with self.a._conn() as c:
+            reports = [dict(r) for r in c.execute(
+                "SELECT dish_id, allergen, labeled_state, status, resolution, created_at FROM allergen_reports"
+                " WHERE store_id=? ORDER BY created_at DESC LIMIT 20", (store_id,))]
+        logs = [l for l in self.a.audit(500) if l["target"] == store_id or l["target"] in dish_ids][:20]
+        return {"store": s, "status_dist": dist, "reports": reports, "logs": logs,
+                "app": self._application_of(store_id)}
+
+    def _application_of(self, store_id: str) -> str | None:
+        with self.a._conn() as c:
+            r = c.execute("SELECT app_id FROM activation_tokens WHERE store_id=?", (store_id,)).fetchone()
+        return r[0] if r else None

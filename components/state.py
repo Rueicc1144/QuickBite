@@ -5,7 +5,7 @@ import secrets
 import flask
 
 from services import catalog as cat
-from services.admin import AdminService
+from services.admin import AdminService, PlatformStats
 from services.auth import ADMINS_CSV, AuthService
 from services.customers import CustomerService
 from services.filtering import DEFAULT_BUDGET, DEFAULT_KCAL_CAP, Prefs
@@ -39,6 +39,7 @@ ORDERS = OrderService(_DB)
 MERCHANT = MerchantService(_DB)
 cat.set_overlay(MERCHANT)   # 顧客端即時看到店家後台的修改
 ADMIN = AdminService(MERCHANT)
+PLATFORM = PlatformStats(ADMIN, ORDERS)
 AUTH = AuthService(extra_lookup=MERCHANT.db_account)       # 店家：示範帳號＋審核通過後開通的帳號
 ADMIN_AUTH = AuthService(ADMINS_CSV, role="admin")        # 平台管理員
 CUSTOMERS = CustomerService(_DB)
