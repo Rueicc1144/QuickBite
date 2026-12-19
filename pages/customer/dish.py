@@ -3,6 +3,7 @@ import dash
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
+from components.contact import call_button, contact_info
 from components.state import ADMIN, MERCHANT, location_of, merged, to_prefs
 from services.orders import OrderError
 from services import catalog as cat
@@ -101,10 +102,12 @@ def render(dish_id, prefs):
         ], className="sec muted"))
     if d.get("description"):
         body.append(html.Div(d["description"], className="m"))
-    if not partner:
+    if not partner:   # D06：只讀版詳情，提供電話與導航
+        info = contact_info(cat.get_store(d["store_id"]))
         body.append(html.Div([html.B("這家店尚未開放線上預訂"),
-                              html.Div("資料來自公開菜單，價格與供應狀況以現場為準。你可以導航前往。",
-                                       className="m")], className="sec muted"))
+                              html.Div("資料來自公開菜單，價格與供應狀況以現場為準。你可以打電話詢問或導航前往。",
+                                       className="m"),
+                              html.Div([call_button(info, "撥打電話")], className="fl")], className="sec muted"))
     if not d["is_demo"]:  # 示範資料的 price_note 是情境說明，不是價格說明
         body.append(html.Div(f"價格說明：{d['price_note'] or '—'}。價格以店家為準", className="m"))
     body += _nutrition_box(d)

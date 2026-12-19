@@ -7,7 +7,8 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import merchant_ui as mui
 from components import ui
-from components.state import ORDERS
+from components.state import ORDERS, PICKUP_KEY
+from services.pickup import is_token
 from datetime import datetime, timedelta
 
 from services.orders import ACCEPT_TIMEOUT_MIN, REJECT_REASONS, OrderError
@@ -40,7 +41,7 @@ def layout(**_):
         html.Div([dcc.RadioItems(id="mo-tab", value="new", className="s tabs", inline=True,
                                  labelClassName="seg"),
                   html.Div(style={"flex": 1}),
-                  html.Div([dcc.Input(id="mo-code", placeholder="輸入取餐碼核銷，例如 A01",
+                  html.Div([dcc.Input(id="mo-code", placeholder="輸入取餐碼或掃描 QR，例如 A01",
                                       className="f input", debounce=False, style={"width": "260px"}),
                             html.Button("核銷", id="mo-redeem", className="b a", n_clicks=0)],
                            className="fl")], className="fl wrap"),
@@ -99,7 +100,8 @@ def act(_clicks, _redeem, _submit, code):
         return no_update, no_update
     try:
         if t in ("mo-redeem", "mo-code"):
-            o = ORDERS.redeem(store_id, code)
+            # 掃描器會把 QR 內容當文字輸入；也可直接輸入取餐碼
+            o = ORDERS.redeem_token(store_id, code, PICKUP_KEY) if is_token(code) else ORDERS.redeem(store_id, code)
             return html.Div(f"✓ 取餐碼 {o['pickup_code']} 核銷完成（訂單 {o['order_id']}）", className="toast"), ""
         if t["action"].startswith("reject-"):
             reason = REJECT_REASONS[int(t["action"].split("-", 1)[1])]

@@ -397,6 +397,15 @@ class OrderService:
     def mark_ready(self, order_id, store_id=None):
         return self._transition(order_id, "ready", store_id=store_id)
 
+    def redeem_token(self, store_id: str, token: str, key: bytes) -> dict:
+        """掃 QR 核銷：驗證簽章與到期時間，且 QR 上的取餐碼要對得上這筆訂單。"""
+        from .pickup import parse_token
+        info = parse_token(key, token)
+        order = self.get(info["order_id"])
+        if order["store_id"] != store_id or order["pickup_code"] != info["pickup_code"]:
+            raise OrderError("PICKUP_CODE_INVALID", "這個 QR 不是本店的訂單")
+        return self.redeem(store_id, info["pickup_code"])
+
     def redeem(self, store_id: str, code: str) -> dict:
         """核銷取餐碼：驗證屬於該店、當日、狀態為可取餐、未被核銷。"""
         code = (code or "").strip().upper()

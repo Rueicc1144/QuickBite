@@ -299,3 +299,9 @@ body.is-offline .sc::after { content: "需要連線才能預訂"; font-size: 12p
 .center-row { justify-content: center; }
 .sr-row { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 8px; }
 .h .f.input.grow { min-height: 40px; }
+
+/* ---------- QR、聯絡、404 ---------- */
+.qr-img { width: 168px; height: 168px; margin: 0 auto; display: block; image-rendering: pixelated;
+  border: 1px solid #ddd; border-radius: 8px; background: #fff; }
+.qr-text { display: block; word-break: break-all; font-size: 11px; color: #555; padding: 4px 0; }
+.two-btn > * { flex: 1; }

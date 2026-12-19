@@ -1,5 +1,6 @@
 """跨頁共用的狀態：使用者偏好的預設值、示範使用者、訂單服務。"""
 import os
+import secrets
 
 import flask
 
@@ -41,6 +42,8 @@ ADMIN = AdminService(MERCHANT)
 AUTH = AuthService(extra_lookup=MERCHANT.db_account)       # 店家：示範帳號＋審核通過後開通的帳號
 ADMIN_AUTH = AuthService(ADMINS_CSV, role="admin")        # 平台管理員
 CUSTOMERS = CustomerService(_DB)
+# 取餐 QR 的簽章金鑰：讀 .env 的 QB_SECRET_KEY；沒設定時每次啟動隨機產生（重啟後舊 QR 失效，顧客重新整理即可）
+PICKUP_KEY = (os.environ.get("QB_SECRET_KEY") or secrets.token_hex(32)).encode("utf-8")
 
 
 def current_user() -> dict | None:

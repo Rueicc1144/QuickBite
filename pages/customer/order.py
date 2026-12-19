@@ -2,13 +2,17 @@
 
 以輪詢更新狀態；只顯示狀態，不顯示任何預估完成或等待時間。
 """
+import time
+
 import dash
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
 from dataclasses import replace
 
-from components.state import ADMIN, ORDERS, current_user_id, location_of, to_prefs
+from components.contact import call_button, contact_info, nav_button
+from components.state import ADMIN, ORDERS, PICKUP_KEY, current_user_id, location_of, to_prefs
+from services.pickup import make_token, qr_data_uri
 from services import catalog as cat
 from services.filtering import list_dishes
 from services.orders import CANCELLABLE, PICKUP_TIMEOUT_MIN, OrderError
@@ -39,6 +43,17 @@ def layout(order_id=None, **_):
         html.Div(id="od-msg"),
         html.Div(id="fb-done"),
     ])
+
+
+def _qr(o):
+    """F02 一次性 QR：短效簽章（約 10 分鐘），每 5 分鐘換一次，核銷後即失效。"""
+    if not o.get("pickup_code"):
+        return []
+    now = (time.time() // 300) * 300          # 5 分鐘內產生同一個 QR，畫面輪詢時不會一直跳動
+    token = make_token(PICKUP_KEY, o["order_id"], o["pickup_code"], now=now)
+    return [html.Img(src=qr_data_uri(token), alt=f"取餐 QR，取餐碼 {o['pickup_code']}", className="qr-img"),
+            html.Details([html.Summary("QR 內容（示範：店家可貼到核銷欄）", className="m"),
+                          html.Code(token, className="qr-text")], className="demo-box")]
 
 
 def _alternatives(o, prefs):
@@ -162,8 +177,8 @@ def _render(o, prefs):
             body[0].children.append(html.Div(
                 f"距離店家 {round(dist)} 公尺・步行約 {walking_minutes(dist)} 分（依目前地點計算）", className="m"))
         pickup = [html.Div("取餐碼", className="m center"), html.Div(o["pickup_code"] or "—", className="big"),
-                  html.Div("QR／條碼（示範）", className="i qr"),
-                  html.Div("到店出示取餐碼領取，不用現場點餐與結帳", className="m center")]
+                  *_qr(o),
+                  html.Div("到店出示取餐碼或 QR 領取，不用現場點餐與結帳", className="m center")]
         if o["scenario"] == "商務內用":
             pickup.append(html.Div(f"商務內用：{o['arrival_time']} 到店・{o['party_size']} 位。"
                                    "席位保留 15 分鐘，報取餐碼即可入座", className="m center"))
@@ -175,6 +190,9 @@ def _render(o, prefs):
     if o["allergy_note"]:
         body.append(html.Div(ui.tag(f"過敏提醒：已通知店家{o['allergy_note']}，取餐時請再向店員確認", "g"),
                              className="sec"))
+    if status not in TERMINAL and status != "pending_payment":   # F03 聯絡與導航
+        info = contact_info(store)
+        body.append(html.Div([call_button(info), nav_button(info)], className="fl two-btn"))
     can_cancel = status in CANCELLABLE
     hide_cancel = status in TERMINAL or status == "pending_payment"
     body.append(html.Button("取消訂單", id="open-cancel", n_clicks=0, disabled=not can_cancel,

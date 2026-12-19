@@ -5,6 +5,7 @@ import dash
 from dash import Input, Output, callback, dcc, html
 
 from components import ui
+from components.contact import contact_section
 from components.state import location_of, to_prefs
 from services import catalog as cat
 from services.filtering import list_dishes
@@ -63,6 +64,7 @@ def render(store_id, prefs):
         ui.header(html.B(store["name"], className="ellipsis"),
                   html.Span(ui.walk_text(walk), className="m"), left=ui.back_button(f"/map?store={store_id}")),
         html.Div([*tags, ui.fav_button(store_id, (prefs or {}).get("favorites"))], className="tags pad"),
+        html.Div(contact_section(store), className="pad"),
         html.Div(note, className="m ok pad"),
         html.Div([
             *([_dish_row(d, store["is_partner"]) for d in r.items] or
