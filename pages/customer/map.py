@@ -30,6 +30,7 @@ def _pin(store, selected):
 def layout(store=None, **_):
     return html.Div([
         dcc.Store(id="map-selected", data=store),
+        dcc.Store(id="map-tap", data=0),   # 每點一次大頭針 +1（點同一個也算），用來展開收起的面板
         html.Div([
             dl.Map(id="map", center=[22.6215, 120.3070], zoom=14, style={"height": "100%"}, children=[
                 dl.TileLayer(url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
@@ -38,7 +39,12 @@ def layout(store=None, **_):
             ]),
             dcc.Link("‹ 返回", href="/", className="b map-back"),
         ], className="map-wrap"),
-        html.Div(id="map-panel", className="map-panel"),
+        # 店家資訊：可往下拉收起、往上拉展開的底部面板（拖拉邏輯在 assets/map_sheet.js）
+        html.Div([
+            html.Button(html.Span(className="grip"), id="map-sheet-handle", className="sheet-handle",
+                        **{"aria-label": "收起或展開店家資訊", "aria-expanded": "true", "aria-controls": "map-panel"}),
+            html.Div(id="map-panel", className="map-panel"),
+        ], id="map-sheet", className="map-sheet"),
     ], className="map-page")
 
 
@@ -99,3 +105,23 @@ def select(_pins, _nocoord, current):
         return no_update
     sid = ctx.triggered_id["store"]
     return no_update if sid == current else sid
+
+
+@callback(Output("map-tap", "data"),
+          Input({"type": "pin", "store": ALL}, "n_clicks"), Input({"type": "nocoord", "store": ALL}, "n_clicks"),
+          State("map-tap", "data"), prevent_initial_call=True)
+def count_tap(_pins, _nocoord, n):
+    if not ctx.triggered or not ctx.triggered[0]["value"]:
+        return no_update
+    return (n or 0) + 1
+
+
+@callback(Output("map-sheet", "className"), Input("map-tap", "data"), State("map-sheet", "className"),
+          prevent_initial_call=True)
+def expand_on_select(_tap, current):
+    """點新的大頭針時自動展開面板。
+
+    收起是瀏覽器端（map_sheet.js）直接改 class，Dash 不知道；所以這裡每次交替回傳兩個不同的值，
+    確保畫面一定會重新套用、拿掉「collapsed」。
+    """
+    return "map-sheet sel-b" if current == "map-sheet sel-a" else "map-sheet sel-a"

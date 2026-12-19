@@ -158,8 +158,8 @@ a { color: inherit; text-decoration: none; }
 .qr { width: 112px; height: 112px; margin: 0 auto; border: 1px solid #aaa; }
 
 /* 地圖 */
-.map-page { display: flex; flex-direction: column; height: calc(100vh - 64px); }
-.map-wrap { flex: 1; position: relative; min-height: 300px; }
+.map-page { position: relative; height: calc(100vh - 64px); overflow: hidden; }
+.map-wrap { position: absolute; inset: 0; }
 .map-back { position: absolute; left: 12px; top: 12px; z-index: 1000; }
 .map-panel { background: #fff; border-radius: 16px 16px 0 0; padding: 16px; border-top: 1px solid #aaa;
   display: flex; flex-direction: column; gap: 8px; max-height: 45vh; overflow-y: auto; }
@@ -319,3 +319,18 @@ body.is-offline .sc::after { content: "需要連線才能預訂"; font-size: 12p
 .detail-pn { border-color: #27303A; }
 @media (max-width: 900px) { .g3 { grid-template-columns: 1fr; } }
 .note-row td { background: #fffbea; }
+
+/* ---------- 地圖底部面板：可拖拉收起／展開 ---------- */
+.map-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 1001; display: flex; flex-direction: column;
+  background: #fff; border-radius: 16px 16px 0 0; box-shadow: 0 -2px 10px rgba(0, 0, 0, .18);
+  max-height: 45%; transition: transform .25s ease; touch-action: none; }
+.map-sheet.dragging { transition: none; }
+.map-sheet.collapsed { transform: translateY(calc(100% - 80px)); }   /* 收起時只露出把手與店名那一行 */
+.map-sheet .map-panel { border-top: 0; border-radius: 0; padding-top: 0; max-height: none; overflow-y: auto; }
+.map-sheet.collapsed .map-panel { overflow: hidden; }
+.sheet-handle { border: 0; background: transparent; width: 100%; min-height: 32px; cursor: grab;
+  display: flex; align-items: center; justify-content: center; flex: none; touch-action: none; }
+.sheet-handle:active { cursor: grabbing; }
+.sheet-handle .grip { width: 44px; height: 5px; border-radius: 3px; background: #bbb; }
+.sheet-handle:focus-visible { outline: 2px solid #A63F1F; outline-offset: -2px; }
+.map-wrap .leaflet-top.leaflet-left { top: 60px; }   /* 讓出左上角的「返回」按鈕 */
