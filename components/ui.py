@@ -142,7 +142,13 @@ def switch(component_id, label, desc, value: bool):
     ], className="r")
 
 
-ALLERGEN_OPTIONS = [{"label": label, "value": key} for key, label in cat.ALLERGENS]
+def switch_only(component_id, value: bool):
+    """不帶說明文字的開關（已有旁邊的標籤時使用）。"""
+    return dcc.Checklist(id=component_id, options=[{"label": "", "value": "on"}],
+                         value=["on"] if value else [], className="sw-check", labelClassName="sw")
+
+
+ALLERGEN_OPTIONS =[{"label": label, "value": key} for key, label in cat.ALLERGENS]
 
 
 def allergen_state_view(state: str):
@@ -156,6 +162,17 @@ def allergen_state_view(state: str):
 def nav_url(address: str) -> str:
     """導航前往：開啟地圖 App 的路線規劃（只是連結，不抓取任何資料）。"""
     return f"https://www.google.com/maps/dir/?api=1&destination={quote(address)}"
+
+
+def order_blocked_reason(d: dict) -> str | None:
+    """合作店家餐點目前不能下單的原因（顯示在按鈕上）。"""
+    if not d.get("accepting", True):
+        return "今日暫停接單"
+    if not d.get("available", True):
+        return "已下架"
+    if d.get("sold_out"):
+        return "今日售完"
+    return None
 
 
 SAFETY_NOTE = "資料為團隊依公開菜單標註，依標註結果過濾；嚴重過敏者請向店家再確認。"

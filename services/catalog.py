@@ -70,16 +70,56 @@ def load_dishes(data_dir: Path = DATA_DIR) -> pd.DataFrame:
 
 @lru_cache(maxsize=1)
 def catalog() -> tuple[pd.DataFrame, pd.DataFrame]:
-    """(stores, dishes)，載入後快取在記憶體。"""
+    """(stores, dishes)：CSV 原始資料，載入後快取在記憶體。"""
     return load_stores(), load_dishes()
 
 
+# 店家後台的修改（餐點、標註、接單設定）存在資料庫，由 services.merchant 註冊進來
+OVERLAY = None
+
+
+def set_overlay(overlay) -> None:
+    global OVERLAY
+    OVERLAY = overlay
+
+
+def with_defaults(stores: pd.DataFrame, dishes: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+    stores, dishes = stores.copy(), dishes.copy()
+    stores["accepting"] = True
+    stores["phone"] = ""
+    dishes["available"] = True
+    dishes["sold_out"] = False
+    dishes["description"] = ""
+    dishes["store_confirmed_on"] = None
+    return stores, dishes
+
+
+def finalize_dishes(dishes: pd.DataFrame) -> pd.DataFrame:
+    """修改後重新計算衍生欄位，並確保過敏原只有三態。"""
+    for col in NUTRITION_COLS + ["price_twd"]:
+        dishes[col] = pd.to_numeric(dishes[col], errors="coerce")
+    dishes["has_nutrition"] = dishes[["kcal", "protein_g"]].notna().all(axis=1)
+    for key in ALLERGEN_KEYS:
+        dishes[f"allergen_{key}"] = dishes[f"allergen_{key}"].map(normalize_allergen)
+    dishes["cross_contact"] = dishes["cross_contact"].fillna("").astype(str).str.strip().replace("", UNKNOWN)
+    return dishes
+
+
+def current() -> tuple[pd.DataFrame, pd.DataFrame]:
+    """(stores, dishes)：CSV 資料加上店家後台的修改。顧客端與下單都用這份。"""
+    stores, dishes = with_defaults(*catalog())
+    if OVERLAY is not None:
+        stores, dishes = OVERLAY.apply(stores, dishes)
+        dishes = finalize_dishes(dishes)
+    return stores, dishes
+
+
 def dishes_with_store(stores: pd.DataFrame | None = None, dishes: pd.DataFrame | None = None) -> pd.DataFrame:
-    """餐點併上店家欄位（店名、類型、座標、星等）。"""
+    """餐點併上店家欄位（店名、類型、座標、星等、是否接單中）。"""
     if stores is None or dishes is None:
-        stores, dishes = catalog()
+        stores, dishes = current()
     cols = ["store_id", "name", "district", "address", "lat", "lng", "rating",
-            "rating_source", "store_type", "is_partner", "source_url"]
+            "rating_source", "store_type", "is_partner", "source_url", "accepting"]
     s = stores[cols].rename(columns={"name": "store_name", "source_url": "store_source_url"}).reset_index(drop=True)
     merged = dishes.reset_index(drop=True).merge(s, on="store_id", how="left")
     return merged.set_index("dish_id", drop=False)
@@ -93,12 +133,18 @@ def get_dish(dish_id: str) -> dict | None:
 
 
 def get_store(store_id: str) -> dict | None:
-    stores, _ = catalog()
+    stores, _ = current()
     if store_id not in stores.index:
         return None
     return stores.loc[store_id].to_dict()
 
 
 def list_stores() -> list[dict]:
-    stores, _ = catalog()
+    stores, _ = current()
     return stores.to_dict("records")
+
+
+def store_dishes(store_id: str) -> list[dict]:
+    """某店家的所有餐點（含下架、售完），店家後台用。"""
+    _, dishes = current()
+    return dishes[dishes["store_id"] == store_id].to_dict("records")

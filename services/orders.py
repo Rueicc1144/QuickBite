@@ -182,6 +182,8 @@ class OrderService:
             raise OrderError("VALIDATION_FAILED", "店家不存在")
         if not store["is_partner"]:
             raise OrderError("ORDER_STORE_NOT_PARTNER", "這家店尚未開放線上預訂")
+        if not store.get("accepting", True):
+            raise OrderError("ORDER_BRANCH_CLOSED", "店家今日暫停接單")
         if scenario not in SCENARIOS:
             raise OrderError("VALIDATION_FAILED", "用餐情境不正確")
         if scenario == "商務內用" and (not arrival_time or not party_size or int(party_size) < 1):
@@ -197,7 +199,7 @@ class OrderService:
         for it in items:
             dish = cat.get_dish(it["dish_id"])
             qty = int(it.get("qty", 1))
-            if dish is None or dish["store_id"] != store_id:
+            if dish is None or dish["store_id"] != store_id or not dish.get("available", True)                     or dish.get("sold_out", False):
                 raise OrderError("ORDER_ITEM_UNAVAILABLE", "餐點已售完或下架")
             if qty < 1:
                 raise OrderError("VALIDATION_FAILED", "份數至少 1 份")

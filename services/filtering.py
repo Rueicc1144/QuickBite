@@ -21,6 +21,7 @@ DEFAULT_RADIUS_M = 1500       # 搜尋半徑【假設】
 
 # 排除原因（每道餐點只記第一個不符合的原因）
 R_NEARBY = "nearby"            # 半徑外
+R_CLOSED = "closed"            # 合作店家暫停接單，或餐點下架、今日售完
 R_BUDGET = "budget"            # 超出預算
 R_ALLERGEN = "allergen"        # 含有使用者排除的過敏原
 R_UNCONFIRMED = "unconfirmed"  # 嚴格模式下過敏原未確認
@@ -29,6 +30,7 @@ R_GOAL = "goal"                # 不符合飲食目標的營養條件
 
 # 空結果原因碼（system-design 4-2）
 NO_NEARBY = "NO_NEARBY"
+ALL_CLOSED = "ALL_CLOSED"
 NO_BUDGET_MATCH = "NO_BUDGET_MATCH"
 NO_ALLERGEN_SAFE = "NO_ALLERGEN_SAFE"
 NO_GOAL_MATCH = "NO_GOAL_MATCH"
@@ -101,6 +103,10 @@ def classify(dish: dict, prefs: Prefs) -> str | None:
     dist = dish.get("distance_m")
     if dist is not None and dist > prefs.radius_m:
         return R_NEARBY
+    if not dish.get("available", True) or dish.get("sold_out", False):
+        return R_CLOSED
+    if dish.get("is_partner") and not dish.get("accepting", True):
+        return R_CLOSED
     if dish["price_twd"] > prefs.budget:
         return R_BUDGET
     states = [dish[f"allergen_{a}"] for a in prefs.allergens]
@@ -121,7 +127,7 @@ def classify(dish: dict, prefs: Prefs) -> str | None:
 def _empty_reason(excluded: dict[str, int], total: int) -> str:
     """依過濾順序，找出「把最後一份餐點刷掉」的那一關。"""
     remaining = total
-    for reason, code in ((R_NEARBY, NO_NEARBY), (R_BUDGET, NO_BUDGET_MATCH),
+    for reason, code in ((R_NEARBY, NO_NEARBY), (R_CLOSED, ALL_CLOSED), (R_BUDGET, NO_BUDGET_MATCH),
                          (R_ALLERGEN, NO_ALLERGEN_SAFE), (R_UNCONFIRMED, NO_ALLERGEN_SAFE),
                          (R_NUTRITION, NO_GOAL_MATCH), (R_GOAL, NO_GOAL_MATCH)):
         remaining -= excluded.get(reason, 0)

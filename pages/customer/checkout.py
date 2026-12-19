@@ -24,6 +24,9 @@ def layout(dish_id=None, **_):
     if not d["is_partner"]:
         return html.Div([ui.header(html.B("確認訂單"), left=ui.back_button(f"/dish/{dish_id}")),
                          html.Div("這家店尚未開放線上預訂，只能查看與導航。", className="bd m")])
+    if ui.order_blocked_reason(d):
+        return html.Div([ui.header(html.B("確認訂單"), left=ui.back_button(f"/dish/{dish_id}")),
+                         html.Div(f"{ui.order_blocked_reason(d)}，目前不能線上預訂。", className="bd m")])
     return html.Div([
         dcc.Store(id="co-dish", data=dish_id),
         dcc.Store(id="co-key", data=uuid.uuid4().hex),   # 防重複送單

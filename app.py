@@ -3,11 +3,25 @@
 執行：venv\\Scripts\\python app.py，然後開 http://127.0.0.1:8050
 """
 import os
+import secrets
+from pathlib import Path
 
-import dash
-from dash import Input, Output, dcc, html
 
-from components.state import DEFAULT_PREFS
+def _load_env(path=Path(__file__).with_name(".env")):
+    """讀取 .env（金鑰不寫在程式裡，也不推上 GitHub）。"""
+    if path.exists():
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if "=" in line and not line.lstrip().startswith("#"):
+                k, v = line.split("=", 1)
+                os.environ.setdefault(k.strip(), v.strip())
+
+
+_load_env()
+
+import dash  # noqa: E402
+from dash import Input, Output, dcc, html  # noqa: E402
+
+from components.state import DEFAULT_PREFS  # noqa: E402
 
 app = dash.Dash(
     __name__,
@@ -18,6 +32,8 @@ app = dash.Dash(
     meta_tags=[{"name": "viewport", "content": "width=device-width, initial-scale=1"}],
 )
 server = app.server
+# 店家後台登入用的 Session 金鑰；沒設定時每次啟動隨機產生（重啟後需重新登入）
+server.secret_key = os.environ.get("QB_SECRET_KEY") or secrets.token_hex(32)
 
 NAV = [("/", "首頁"), ("/orders", "訂單"), ("/me", "我的設定")]
 

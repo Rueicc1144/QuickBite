@@ -75,6 +75,12 @@ def render(dish_id, prefs):
                  className="r"),
         html.Div(tags, className="tags"),
     ]
+    if partner and ui.order_blocked_reason(d):
+        body.append(html.Div([html.B(ui.order_blocked_reason(d)),
+                              html.Div("目前不能線上預訂這道餐點，可以先看看其他餐點。", className="m")],
+                             className="sec muted"))
+    if d.get("description"):
+        body.append(html.Div(d["description"], className="m"))
     if not partner:
         body.append(html.Div([html.B("這家店尚未開放線上預訂"),
                               html.Div("資料來自公開菜單，價格與供應狀況以現場為準。你可以導航前往。",
@@ -83,11 +89,17 @@ def render(dish_id, prefs):
         body.append(html.Div(f"價格說明：{d['price_note'] or '—'}。價格以店家為準", className="m"))
     body += _nutrition_box(d)
     body.append(_allergen_section(d, p.allergens))
-    # 店家確認標註（4-9）尚未實作，目前一律為「團隊標註」
-    body.append(html.Div(f"標註來源：{d['allergen_basis']}・{d['captured_on']}・團隊標註。{ui.SAFETY_NOTE}",
+    if d.get("store_confirmed_on"):
+        source = f"店家確認・{d['store_confirmed_on']}。依標註結果過濾；嚴重過敏者請向店家再確認。"
+    else:
+        source = f"{d['allergen_basis']}・團隊標註・{d['captured_on']}。{ui.SAFETY_NOTE}"
+    body.append(html.Div(f"標註來源：{source}",
                          className="m"))
 
-    if partner:
+    blocked = ui.order_blocked_reason(d)
+    if partner and blocked:
+        cta = html.Button(blocked, className="b dis", disabled=True)
+    elif partner:
         cta = dcc.Link(f"訂這份　{ui.price(d['price_twd'])}", href=f"/checkout/{d['dish_id']}", className="b a")
     else:
         cta = html.A("導航前往", href=ui.nav_url(d["address"]), target="_blank", rel="noopener", className="b a")

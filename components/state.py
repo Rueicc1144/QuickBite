@@ -1,8 +1,11 @@
 """跨頁共用的狀態：使用者偏好的預設值、示範使用者、訂單服務。"""
 import os
 
+from services import catalog as cat
+from services.auth import AuthService
 from services.filtering import DEFAULT_BUDGET, DEFAULT_KCAL_CAP, Prefs
 from services.locations import DEFAULT_LOCATION_ID, get_location
+from services.merchant import MerchantService
 from services.orders import DEFAULT_DB, OrderService
 
 # MVP 尚未做登入：顧客端固定為示範使用者「小葉」
@@ -22,7 +25,11 @@ DEFAULT_PREFS = {
     "include_real": False,
 }
 
-ORDERS = OrderService(os.environ.get("QB_DB", DEFAULT_DB))
+_DB = os.environ.get("QB_DB", DEFAULT_DB)
+ORDERS = OrderService(_DB)
+MERCHANT = MerchantService(_DB)
+cat.set_overlay(MERCHANT)   # 顧客端即時看到店家後台的修改
+AUTH = AuthService()
 
 
 def merged(prefs: dict | None) -> dict:

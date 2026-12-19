@@ -20,8 +20,13 @@ def layout(store_id=None, **_):
 def _dish_row(d, partner):
     meta = ui.nutrition_line(d) + [html.Span(f"脂肪 {ui.fmt_num(d['fat_g'], 'g')}")] + \
         [ui.badge(k, t) for k, t in d["badges"]]
-    action = dcc.Link("訂這份", href=f"/checkout/{d['dish_id']}", className="b a") if partner else \
-        dcc.Link("查看", href=f"/dish/{d['dish_id']}", className="b")
+    blocked = ui.order_blocked_reason(d)
+    if partner and blocked:
+        action = html.Button(blocked, className="b dis", disabled=True)
+    elif partner:
+        action = dcc.Link("訂這份", href=f"/checkout/{d['dish_id']}", className="b a")
+    else:
+        action = dcc.Link("查看", href=f"/dish/{d['dish_id']}", className="b")
     return html.Div([
         dcc.Link([html.Div(html.Span("餐點圖片", className="ph"), className="i", style={"height": "110px"}),
                   html.B(d["name"]), html.Div(meta, className="m meta")],
@@ -39,7 +44,10 @@ def render(store_id, prefs):
                          html.Div("這家店不存在或已下架。", className="bd m")])
     loc, p = location_of(prefs), to_prefs(prefs)
     df = cat.dishes_with_store().query("store_id == @store_id")
-    r = list_dishes(replace(p, include_real=True), loc, df=df)
+    # 暫停接單時仍列出餐點供查看，按鈕改為「今日暫停接單」
+    r = list_dishes(replace(p, include_real=True), loc, df=df.assign(accepting=True))
+    for d in r.items:
+        d["accepting"] = bool(store["accepting"])
     walk = walking_minutes(haversine_m(loc["lat"], loc["lng"], store["lat"], store["lng"]))
     allergens = "、".join(cat.ALLERGEN_LABEL[a] for a in p.allergens)
     if allergens:
@@ -49,6 +57,8 @@ def render(store_id, prefs):
     hidden = sum(r.excluded.values())
     tags = [ui.tag("示範資料", "demo")] if store["is_demo"] else []
     tags.append(ui.tag("合作店家・可預訂", "gs") if store["is_partner"] else ui.tag("僅供參考", "ref"))
+    if store["is_partner"] and not store["accepting"]:
+        tags.append(ui.tag("今日暫停接單", "g"))
     return html.Div([
         ui.header(html.B(store["name"], className="ellipsis"),
                   html.Span(ui.walk_text(walk), className="m"), left=ui.back_button(f"/map?store={store_id}")),

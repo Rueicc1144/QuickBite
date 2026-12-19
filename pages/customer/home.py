@@ -5,7 +5,7 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 from components import ui
 from components.state import location_of, merged, to_prefs
 from services import catalog as cat
-from services.filtering import (NO_ALLERGEN_SAFE, NO_BUDGET_MATCH, NO_GOAL_MATCH, NO_NEARBY,
+from services.filtering import (ALL_CLOSED, NO_ALLERGEN_SAFE, NO_BUDGET_MATCH, NO_GOAL_MATCH, NO_NEARBY,
                                 Prefs, count_with, list_dishes)
 from services.locations import LOCATIONS
 from services.ranking import SORTS
@@ -89,6 +89,7 @@ def _chip_texts(p: Prefs):
 def _empty_state(p: Prefs, loc: dict, reason: str):
     msg = {
         NO_NEARBY: f"目前條件下，{loc['name']} {p.radius_m / 1000:g} 公里內沒有餐點",
+        ALL_CLOSED: "附近的店家目前暫停接單，或餐點已售完",
         NO_BUDGET_MATCH: f"預算 {p.budget} 元內沒有符合條件的餐點",
         NO_ALLERGEN_SAFE: "依標註結果過濾後，沒有符合過敏原條件的餐點",
         NO_GOAL_MATCH: "沒有符合飲食目標的餐點（或營養未標示的餐點已隱藏）",

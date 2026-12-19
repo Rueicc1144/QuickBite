@@ -1,0 +1,7 @@
+email,store_id,manager_name,password,note
+m01@demo.quickbite.test,M01,王店長,qb-demo-f515d4,示範帳號（虛構），僅供本機 demo 使用
+m02@demo.quickbite.test,M02,林店長,qb-demo-f515d4,示範帳號（虛構），僅供本機 demo 使用
+m04@demo.quickbite.test,M04,陳店長,qb-demo-f515d4,示範帳號（虛構），僅供本機 demo 使用
+m05@demo.quickbite.test,M05,張店長,qb-demo-f515d4,示範帳號（虛構），僅供本機 demo 使用
+m06@demo.quickbite.test,M06,李店長,qb-demo-f515d4,示範帳號（虛構），僅供本機 demo 使用
+m07@demo.quickbite.test,M07,黃店長,qb-demo-f515d4,示範帳號（虛構），僅供本機 demo 使用

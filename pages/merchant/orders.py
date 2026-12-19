@@ -1,16 +1,16 @@
 """M3 店家端：訂單管理（接單、拒單、製作、可取餐、核銷取餐碼）。
 
-MVP 尚未做店家登入，以下拉選單切換示範合作店家；服務層仍以 store_id 檢查訂單歸屬。
+店家只看得到、也只能操作自己店的訂單：店家代號取自登入 Session，服務層再以 store_id 檢查。
 """
 import dash
 from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
+from components import merchant_ui as mui
 from components import ui
 from components.state import ORDERS
-from services import catalog as cat
 from services.orders import OrderError
 
-dash.register_page(__name__, path="/merchant", title="快行食客｜店家後台")
+dash.register_page(__name__, path="/merchant/orders", title="快行食客｜訂單管理")
 
 TABS = [("new", "新訂單", ["placed"]), ("doing", "處理中", ["accepted", "preparing"]),
         ("ready", "待取餐", ["ready"]), ("done", "已完成", ["completed", "refunded", "cancelled", "rejected"])]
@@ -19,50 +19,29 @@ ACTIONS = {"placed": [("accept", "接單", "b a"), ("reject", "拒單", "b")],
            "preparing": [("ready", "製作完成", "b a")]}
 
 
-def _partner_stores():
-    return [s for s in cat.list_stores() if s["is_partner"]]
-
-
 def layout(**_):
-    stores = _partner_stores()
-    return html.Div([
+    acc = mui.current_account()
+    if not acc:
+        return mui.login_required()
+    return mui.shell("orders", html.B("訂單管理", className="tb-title"), [
         dcc.Interval(id="mo-poll", interval=5000),
-        html.Div([
-            html.Div([html.Div("快行食客", className="lg-t"), html.Span("店家後台", className="lg-s")], className="lg"),
-            html.A("訂單管理", className="on"),
-            html.Div(style={"flex": 1}),
-            dcc.Link("回顧客端", href="/", className="sb-link"),
-        ], className="sb"),
-        html.Div([
-            html.Div([
-                html.B("訂單管理", style={"fontSize": "18px"}),
-                html.Div([html.Span("示範店家", className="tx"),
-                          dcc.Dropdown(id="mo-store", options=[{"label": s["name"], "value": s["store_id"]}
-                                                               for s in stores],
-                                       value=stores[0]["store_id"], clearable=False, className="store-dd")],
-                         className="fl"),
-            ], className="tb"),
-            html.Div([
-                html.Div([dcc.RadioItems(id="mo-tab", value="new", className="s tabs", inline=True,
-                                         labelClassName="seg"),
-                          html.Div(style={"flex": 1}),
-                          html.Div([dcc.Input(id="mo-code", placeholder="輸入取餐碼核銷，例如 A01",
-                                              className="f input", debounce=False,
-                                              style={"width": "260px"}),
-                                    html.Button("核銷", id="mo-redeem", className="b a", n_clicks=0)],
-                                   className="fl")], className="fl wrap"),
-                html.Div(id="mo-msg"),
-                html.Div(id="mo-table"),
-                html.Div("過敏提醒由顧客設定自動帶入，製作與交餐前請再確認。", className="tx"),
-            ], className="ct"),
-        ], className="mn"),
-    ], className="w")
+        html.Div([dcc.RadioItems(id="mo-tab", value="new", className="s tabs", inline=True,
+                                 labelClassName="seg"),
+                  html.Div(style={"flex": 1}),
+                  html.Div([dcc.Input(id="mo-code", placeholder="輸入取餐碼核銷，例如 A01",
+                                      className="f input", debounce=False, style={"width": "260px"}),
+                            html.Button("核銷", id="mo-redeem", className="b a", n_clicks=0)],
+                           className="fl")], className="fl wrap"),
+        html.Div(id="mo-msg"),
+        html.Div(id="mo-table"),
+        html.Div("過敏提醒由顧客設定自動帶入，製作與交餐前請再確認。", className="tx"),
+    ], acc)
 
 
 @callback(Output("mo-tab", "options"), Output("mo-table", "children"),
-          Input("mo-poll", "n_intervals"), Input("mo-store", "value"), Input("mo-tab", "value"),
-          Input("mo-msg", "children"))
-def render(_n, store_id, tab, _msg):
+          Input("mo-poll", "n_intervals"), Input("mo-tab", "value"), Input("mo-msg", "children"))
+def render(_n, tab, _msg):
+    store_id = mui.require_store()
     all_orders = ORDERS.list_for_store(store_id)
     counts = {key: sum(o["status"] in sts for o in all_orders) for key, _, sts in TABS}
     options = [{"label": f"{label} ({counts[key]})", "value": key} for key, label, _ in TABS]
@@ -93,8 +72,9 @@ def render(_n, store_id, tab, _msg):
 @callback(Output("mo-msg", "children"), Output("mo-code", "value"),
           Input({"type": "mo-act", "action": ALL, "order": ALL}, "n_clicks"),
           Input("mo-redeem", "n_clicks"), Input("mo-code", "n_submit"),
-          State("mo-store", "value"), State("mo-code", "value"), prevent_initial_call=True)
-def act(_clicks, _redeem, _submit, store_id, code):
+          State("mo-code", "value"), prevent_initial_call=True)
+def act(_clicks, _redeem, _submit, code):
+    store_id = mui.require_store()
     t = ctx.triggered_id
     if not t or not ctx.triggered[0]["value"]:
         return no_update, no_update
