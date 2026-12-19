@@ -18,7 +18,7 @@ layout = html.Div([
         dcc.Input(id="al-pw", type="password", className="f input", autoComplete="current-password", n_submit=0),
         html.Div(id="al-error"),
         html.Button("登入", id="al-login", className="b a", n_clicks=0),
-        html.Div("示範帳號見 data/demo_admins.csv（虛構，僅供本機 demo）。", className="tx muted"),
+        html.Div("測試帳號見 data/demo_admins.csv", className="tx muted demo-only"),
     ], className="pn login-box narrow-box"),
 ], className="center-page")
 

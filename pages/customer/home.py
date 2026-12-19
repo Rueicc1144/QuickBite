@@ -37,8 +37,8 @@ def _filter_sheet():
             ui.switch("f-unlabeled", "顯示營養未標示的餐點",
                       "選了飲食目標時預設隱藏。開啟後會顯示「營養未標示」的餐點，請自行判斷", False),
             ui.switch("f-favs", "只看收藏店家", "只顯示你在店家頁或餐點詳情收藏的店家", False),
-            ui.switch("f-real", "顯示真實店家（僅供參考）",
-                      "真實店家多半沒有營養與過敏原標示，也還不能線上預訂，只供對照", False),
+            ui.switch("f-real", "顯示其他參考店家",
+                      "這些店家多半沒有營養與過敏原標示，也還不能線上預訂，只供對照", False),
         ], className="sec"),
     ]
     footer = html.Div([html.Button("重設", id="f-reset", className="b", n_clicks=0),
@@ -63,7 +63,7 @@ def _loc_sheet():
         html.Div("常用外勤地點", className="m"),
         dcc.RadioItems(id="l-loc", options=[{"label": l["name"], "value": l["id"]} for l in LOCATIONS],
                        value=LOCATIONS[0]["id"], className="list-radio", labelClassName="f"),
-        html.Div("切換後，首頁餐點與步行時間會依新地點重新計算。示範地點座標為概略位置。", className="m"),
+        html.Div("切換後，首頁餐點與步行時間會依新地點重新計算。", className="m"),
     ])
 
 
@@ -95,7 +95,7 @@ def _no_location():
         html.Div("我們只在你使用 App 時取得位置，用來顯示附近餐點與步行時間", className="m"),
         html.Button("開啟定位權限", id={"type": "gps-retry", "n": 0}, className="b a wide", n_clicks=0),
         html.Button("手動選擇常用地點", id={"type": "open-loc-dyn", "n": 1}, className="b wide", n_clicks=0),
-        html.Button("輸入下一個案件的地址（示範版未開放）", className="b dis wide", disabled=True),
+        html.Button("輸入下一個案件的地址", className="b dis wide", disabled=True, title="尚未開放"),
         html.Div("不開啟定位也能使用，步行時間會以你選的地點計算。若瀏覽器已封鎖定位，請到瀏覽器的網站設定允許。",
                  className="m"),
     ], className="empty")

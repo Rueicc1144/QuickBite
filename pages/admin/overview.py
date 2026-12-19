@@ -19,7 +19,7 @@ from services.admin import (COMPLETENESS_ALERT, REJECT_MIN_ORDERS, REJECT_RATE_A
 
 dash.register_page(__name__, path="/admin", title="快行食客｜平台總覽")
 
-TYPES = ["全部", "合作店家", "非合作（示範）", "真實店家（僅供參考）"]
+TYPES = ["全部", "合作店家", "非合作店家", "參考店家（未合作）"]
 STATUSES = ["全部", "接單中", "今日暫停接單", "平台暫停合作", "需要處理"]
 COLUMNS = [("name", "店名"), ("type", "類型"), ("status", "狀態"), ("today_orders", "今日訂單"),
            ("month_orders", "本月訂單"), ("month_revenue", "本月營業額"), ("reject_rate", "拒單率"),
@@ -167,14 +167,14 @@ def detail(store_id, _n):
     return html.Div([
         html.Div([html.B(f"{s['name']}（{store_id}）", style={"fontSize": "16px"}),
                   html.Div([ui.tag(row["status"], "gs" if row["status"] == "接單中" else "g"),
-                            ui.tag("示範資料", "demo") if s["is_demo"] else ui.tag("真實資料", "ref")], className="tags"),
+                            ], className="tags"),
                   html.Button("關閉", id={"type": "po-open", "store": ""}, className="b sm", n_clicks=0)],
                  className="r"),
         html.Div([
             html.Div([html.B("店家資料"), kv("類型", row["type"]), kv("地址", s.get("address") or "—"),
                       kv("營業時間", info["hours"]), kv("電話", (info["phone"] + info["phone_note"]) or "未提供"),
-                      kv("座標", f"{row['coord']}"), kv("資料來源", s.get("source_note") or "—"),
-                      kv("入駐申請", d["app"] or ("示範資料" if s["is_demo"] else "—"))], className="stack"),
+                      kv("座標", f"{row['coord']}"), kv("資料來源", ui.clean_source(s.get("source_note"), s.get("is_demo"))),
+                      kv("入駐申請", d["app"] or "—")], className="stack"),
             html.Div([html.B("近 30 天訂單狀態"), *dist,
                       html.B("餐點與標註"),
                       kv("餐點數", str(row["dish_count"])),

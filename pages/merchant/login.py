@@ -14,7 +14,8 @@ layout = html.Div([
         html.Div([
             html.Div("快行食客 店家後台", className="brand"),
             html.Div("讓外勤上班族直接找到你的健康餐。自己管理餐點與過敏原標註，查看客人點餐統計。", className="tx"),
-            html.Div("示意圖", className="i hero"),
+            html.Img(src="/assets/merchant_hero.svg", alt="店家用平板接單，顧客到店出示取餐碼領取",
+                     className="hero-img"),
         ], className="login-intro"),
         html.Div([
             html.Div([html.Span("店家登入", className="seg-on"),
@@ -27,10 +28,10 @@ layout = html.Div([
                       n_submit=0),
             html.Div(id="ml-error"),
             html.Button("登入後台", id="ml-login", className="b a", n_clicks=0),
-            html.Span("忘記密碼？請聯絡平台管理員（示範版未開放重設）", className="tx"),
+            html.Span("忘記密碼？請聯絡平台管理員", className="tx"),
             html.Div("還不是合作店家？選「申請入駐」填寫店家資料，審核通過後開通。", className="tx"),
             dcc.Link("查詢申請進度 ›", href="/merchant/applied", className="tx link"),
-            html.Div("示範帳號見 data/demo_accounts.csv（虛構，僅供本機 demo）。", className="tx muted"),
+            html.Div("測試帳號見 data/demo_accounts.csv", className="tx muted demo-only"),
         ], className="pn login-box"),
     ], className="login-wrap"),
 ], className="center-page")

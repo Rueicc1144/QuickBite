@@ -25,7 +25,7 @@ def layout(tab="all", **_):
             dcc.RadioItems(id="mm-tab", value=tab if tab in dict(TABS) else "all", className="s tabs",
                            inline=True, labelClassName="seg"),
             html.Div(style={"flex": 1}),
-            html.Button("匯入 CSV（示範版未開放）", className="b dis", disabled=True),
+            html.Button("匯入 CSV", className="b dis", disabled=True, title="尚未開放"),
             dcc.Link("＋ 新增餐點", href="/merchant/menu/new", className="b a"),
         ], className="fl wrap"),
         html.Div(id="mm-msg"),

@@ -22,7 +22,7 @@ def _status(app):
     title = {"reviewing": "申請已送出，審核中", "need_docs": "需要補件", "approved": "審核通過！",
              "rejected": "申請未通過"}[status]
     out = [html.Div("送出圖示", className="i hero-sm"), html.B(title, style={"fontSize": "20px"}),
-           html.Div(f"申請編號 {app['app_id']}。結果會以 Email 通知（示範版不會寄信，請在這裡查看）。", className="tx"),
+           html.Div(f"申請編號 {app['app_id']}。審核結果會顯示在這裡。", className="tx"),
            html.Div([html.B("審核進度"), *rows], className="pn")]
     if status == "approved":
         t = ADMIN.activation_for(app["app_id"])
@@ -40,9 +40,9 @@ def _status(app):
         note = app["note"] if status == "need_docs" else \
             "目前不需要補件。需要補件時會在這裡顯示，例：營業登記證明影像不清楚，請重新上傳。"
         out.append(html.Div([html.B("補件"), html.Div(note, className="tx"),
-                             html.Button("補上傳文件（示範版未開放）", className="b dis", disabled=True)],
+                             html.Button("補上傳文件", className="b dis", disabled=True, title="尚未開放")],
                             className="pn warn-pn" if status == "need_docs" else "pn"))
-        out.append(html.Div([html.Button("修改申請資料（示範版未開放）", className="b dis", disabled=True)], className="fl"))
+        out.append(html.Div([html.Button("修改申請資料", className="b dis", disabled=True, title="尚未開放")], className="fl"))
     return out
 
 

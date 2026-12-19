@@ -52,8 +52,8 @@ def _qr(o):
     now = (time.time() // 300) * 300          # 5 分鐘內產生同一個 QR，畫面輪詢時不會一直跳動
     token = make_token(PICKUP_KEY, o["order_id"], o["pickup_code"], now=now)
     return [html.Img(src=qr_data_uri(token), alt=f"取餐 QR，取餐碼 {o['pickup_code']}", className="qr-img"),
-            html.Details([html.Summary("QR 內容（示範：店家可貼到核銷欄）", className="m"),
-                          html.Code(token, className="qr-text")], className="demo-box")]
+            html.Details([html.Summary("QR 內容（可貼到店家核銷欄）", className="m"),
+                          html.Code(token, className="qr-text")], className="demo-box demo-only")]
 
 
 def _alternatives(o, prefs):
@@ -145,13 +145,13 @@ def _render(o, prefs):
     history = ORDERS.history(order_id) if status in TERMINAL else []
     if "rejected" in history:
         reason = o.get("reject_reason") or "店家忙碌"
-        body.insert(0, html.Div([html.Span("推播通知示意", className="m"),
+        body.insert(0, html.Div([
                                  html.B(f"{store['name']} 無法接單"),
                                  html.Div(f"原因：{reason}，款項會退回", className="m")], className="push"))
         body.append(html.Div([html.B("店家無法接單", className="title"),
                               html.Div(f"原因：{reason}", className="alert"),
                               html.Div(f"已付款項將全額退回 {o['payment_method'] or '原付款方式'}"
-                                       "（示範版為模擬退款），退款進度可在訂單查看。", className="m")], className="sec"))
+                                       "，退款進度可在訂單查看。", className="m")], className="sec"))
         body.append(_alternatives(o, prefs))
         body.append(dcc.Link("回首頁看更多", href="/", className="b wide"))
     elif status in ("cancelled", "refunded", "expired"):
@@ -183,7 +183,7 @@ def _render(o, prefs):
             pickup.append(html.Div(f"商務內用：{o['arrival_time']} 到店・{o['party_size']} 位。"
                                    "席位保留 15 分鐘，報取餐碼即可入座", className="m center"))
         if o["scenario"] == "送至客戶處":
-            pickup.append(html.Div(f"送至客戶處：{o['address']}（外送軌跡不在示範範圍內）", className="m center"))
+            pickup.append(html.Div(f"送至客戶處：{o['address']}", className="m center"))
         if status == "ready":
             pickup.append(html.Div(f"請在可取餐後 {PICKUP_TIMEOUT_MIN} 分鐘內到店，逾時視為未取餐、不退款", className="m center"))
         body.append(html.Div(pickup, className="sec"))

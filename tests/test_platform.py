@@ -36,8 +36,8 @@ def test_all_stores_listed_with_types(env):
     *_, p, _ = env
     rows = by_id(p.store_rows())
     assert len(rows) == 19
-    assert rows["M01"]["type"] == "合作店家" and rows["M03"]["type"] == "非合作（示範）"
-    assert rows["S01"]["type"] == "真實店家（僅供參考）" and rows["S01"]["status"] == "僅供參考"
+    assert rows["M01"]["type"] == "合作店家" and rows["M03"]["type"] == "非合作店家"
+    assert rows["S01"]["type"] == "參考店家（未合作）" and rows["S01"]["status"] == "僅供參考"
     assert rows["M01"]["completeness"] == 100
     assert rows["S01"]["nutrition_pct"] == 83                  # Woopen 6 道中 5 道有營養（D06 未標示）
     assert rows["M02"]["completeness"] == 75                   # MD05 的 8 項都未確認

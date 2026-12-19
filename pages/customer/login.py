@@ -28,7 +28,6 @@ def layout(next=None, **_):  # noqa: A002 - 網址參數名稱
             html.Div("下單前需要登入；訪客時設定的過敏原與偏好，登入後會合併到帳號，不會遺失。", className="m center")
             if next else None,
             ui.segmented("lg-mode", ["登入", "註冊"], "登入"),
-            html.Div([html.Span("手機（驗證碼登入為擴充功能，示範版請用 Email）", className="m")]),
             html.Label("Email", htmlFor="lg-email", className="m"),
             dcc.Input(id="lg-email", type="email", className="f input", autoComplete="username"),
             html.Div([html.Label("暱稱", htmlFor="lg-name", className="m"),
@@ -43,7 +42,8 @@ def layout(next=None, **_):  # noqa: A002 - 網址參數名稱
             html.Div("或使用", className="m center"),
             html.Div([html.Button(n, className="b dis", disabled=True) for n in ("Google", "Apple", "LINE")],
                      className="fl center-row"),
-            html.Div("社群登入為擴充功能，示範版未開放。示範帳號見 data/demo_customers.csv。", className="m center"),
+            html.Div("社群登入尚未開放", className="m center"),
+            html.Div("測試帳號見 data/demo_customers.csv", className="m center demo-only"),
         ], className="bd"),
     ])
 

@@ -45,7 +45,7 @@ def shell(active: str, title, content, account: dict, tools=None):
     side = [html.Div([html.Div("快行食客", className="lg-t"), html.Span("店家後台", className="lg-s")], className="lg")]
     side += [dcc.Link(label, href=href, className="on" if key == active else "") for key, href, label in NAV]
     side += [html.Div(style={"flex": 1}),
-             html.Span("說明與客服（示範版未開放）", className="sb-muted"),
+             html.Span("說明與客服", className="sb-muted"),
              dcc.Link("回顧客端", href="/")]
     top = html.Div([
         html.Div([title, tools] if tools else [title], className="fl"),

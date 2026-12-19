@@ -34,7 +34,7 @@ def layout(**_):
             html.Div([html.B("餐點銷售排行"), html.Div(id="ms-rank")], className="pn"),
             html.Div([html.B("客人需求洞察"),
                       html.Div("需要記錄顧客的瀏覽與篩選行為才能計算（例如「設定甲殼類過敏的客人看過你的店」），"
-                               "示範版尚未收集這類資料，因此不顯示數字。", className="tx"),
+                               "目前尚未收集這類資料，因此不顯示數字。", className="tx"),
                       dcc.Link("補齊標註，增加曝光", href="/merchant/menu?tab=todo", className="b")],
                      className="pn"),
         ], className="g11"),
@@ -57,7 +57,7 @@ def render(days):
     kpis = [mui.kpi("訂單數", str(s["orders"])), mui.kpi("營業額", ui.price(s["revenue"])),
             mui.kpi("回購率", f"{s['repeat_rate']}%" if s["repeat_rate"] is not None else "—",
                     "30 日內再訂的顧客比例"),
-            mui.kpi("店家評價", rating, store["rating_source"])]
+            mui.kpi("店家評價", rating, None if store["is_demo"] else store["rating_source"])]
     slots = mui.bars(list(s["slots"].items())) if s["slots"] else _small()
     scen = [html.Div([html.Span(k), html.B(f"{s['scenarios'].get(k, 0)}%")], className="r")
             for k in SCENARIOS] if s["scenarios"] else _small()

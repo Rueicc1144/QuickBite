@@ -47,7 +47,7 @@ def layout(order_id=None, **_):
                 html.Details([html.Summary("示範：模擬付款結果", className="m"),
                               dcc.RadioItems(id="pf-demo", options=["成功", *PAY_FAIL_REASONS], value="成功",
                                              className="chips", inline=True, labelClassName="c")],
-                             className="demo-box"),
+                             className="demo-box demo-only"),
             ], className="sec"),
             html.Div([
                 html.Div([html.Span(items), html.B(ui.price(o["total"]))], className="r"),

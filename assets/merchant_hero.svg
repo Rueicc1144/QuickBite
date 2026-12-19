@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 312" role="img" aria-label="店家用平板接單，顧客到店出示取餐碼領取">
+  <!-- 店家後台登入頁示意插畫：平板上的接單畫面、便當、顧客手機上的取餐碼 -->
+  <defs>
+    <clipPath id="screen"><rect x="70" y="58" width="300" height="196" rx="10"/></clipPath>
+  </defs>
+  <rect width="600" height="312" rx="12" fill="#F3EDE4"/>
+  <circle cx="520" cy="60" r="90" fill="#EBDDCB"/>
+  <circle cx="70" cy="290" r="70" fill="#E9E1D3"/>
+  <rect x="0" y="262" width="600" height="50" fill="#E2D6C3"/>
+
+  <!-- 平板 -->
+  <rect x="58" y="46" width="324" height="220" rx="18" fill="#27303A"/>
+  <rect x="70" y="58" width="300" height="196" rx="10" fill="#FFFFFF"/>
+  <g clip-path="url(#screen)">
+    <rect x="70" y="58" width="62" height="196" fill="#27303A"/>
+    <rect x="80" y="72" width="40" height="6" rx="3" fill="#FFFFFF" opacity=".9"/>
+    <rect x="78" y="96" width="46" height="16" rx="5" fill="#FFFFFF"/>
+    <rect x="84" y="102" width="30" height="4" rx="2" fill="#27303A"/>
+    <rect x="84" y="126" width="30" height="4" rx="2" fill="#C8CED4"/>
+    <rect x="84" y="146" width="30" height="4" rx="2" fill="#C8CED4"/>
+    <rect x="84" y="166" width="30" height="4" rx="2" fill="#C8CED4"/>
+    <text x="146" y="84" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="13" font-weight="700" fill="#27303A">訂單管理</text>
+    <rect x="312" y="72" width="44" height="18" rx="9" fill="#A63F1F"/>
+    <circle cx="346" cy="81" r="6" fill="#FFFFFF"/>
+    <text x="320" y="85" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="9" font-weight="700" fill="#FFFFFF">開</text>
+
+    <!-- 訂單 1：過敏提醒 -->
+    <rect x="144" y="100" width="214" height="46" rx="8" fill="#F6F6F4" stroke="#E3E0DA"/>
+    <text x="154" y="119" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="12" font-weight="700" fill="#27303A">A01</text>
+    <rect x="184" y="110" width="74" height="13" rx="4" fill="#FBE9E3"/>
+    <text x="189" y="120" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="8.5" fill="#8A3B21">⚠ 甲殼類過敏</text>
+    <rect x="154" y="130" width="96" height="5" rx="2.5" fill="#D9D6CF"/>
+    <rect x="306" y="112" width="42" height="22" rx="6" fill="#A63F1F"/>
+    <text x="316" y="127" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="10" font-weight="700" fill="#FFFFFF">接單</text>
+
+    <!-- 訂單 2：製作中 -->
+    <rect x="144" y="154" width="214" height="46" rx="8" fill="#F6F6F4" stroke="#E3E0DA"/>
+    <text x="154" y="173" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="12" font-weight="700" fill="#27303A">A02</text>
+    <rect x="184" y="164" width="44" height="13" rx="4" fill="#E3EFE9"/>
+    <text x="190" y="174" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="8.5" fill="#2F5247">製作中</text>
+    <rect x="154" y="184" width="120" height="5" rx="2.5" fill="#D9D6CF"/>
+    <rect x="296" y="166" width="52" height="22" rx="6" fill="#FFFFFF" stroke="#AAAAAA"/>
+    <text x="303" y="181" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="10" fill="#27303A">製作完成</text>
+
+    <!-- 訂單 3 -->
+    <rect x="144" y="208" width="214" height="40" rx="8" fill="#F6F6F4" stroke="#E3E0DA"/>
+    <text x="154" y="226" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="12" font-weight="700" fill="#27303A">A03</text>
+    <rect x="154" y="234" width="80" height="5" rx="2.5" fill="#D9D6CF"/>
+  </g>
+
+  <!-- 便當 -->
+  <g transform="translate(390 192) scale(0.84)">
+    <ellipse cx="62" cy="86" rx="70" ry="10" fill="#000000" opacity=".10"/>
+    <rect x="0" y="22" width="124" height="62" rx="10" fill="#27303A"/>
+    <rect x="6" y="28" width="62" height="50" rx="6" fill="#FBF8EF"/>
+    <circle cx="18" cy="40" r="2" fill="#E9E3D2"/><circle cx="30" cy="52" r="2" fill="#E9E3D2"/>
+    <circle cx="44" cy="38" r="2" fill="#E9E3D2"/><circle cx="54" cy="62" r="2" fill="#E9E3D2"/>
+    <circle cx="22" cy="66" r="2" fill="#E9E3D2"/>
+    <rect x="72" y="28" width="46" height="23" rx="5" fill="#3D4B57"/>
+    <rect x="76" y="32" width="38" height="8" rx="4" fill="#F3D7AE" stroke="#D9A46B"/>
+    <rect x="76" y="41" width="38" height="8" rx="4" fill="#F3D7AE" stroke="#D9A46B"/>
+    <rect x="72" y="55" width="46" height="23" rx="5" fill="#3D4B57"/>
+    <circle cx="84" cy="66" r="6" fill="#3E8F45"/><circle cx="92" cy="62" r="6" fill="#4FA052"/>
+    <circle cx="104" cy="68" r="5" fill="#F28A2E"/>
+  </g>
+
+  <!-- 顧客手機：取餐碼 -->
+  <g transform="translate(500 50)">
+    <rect x="0" y="0" width="92" height="170" rx="14" fill="#27303A"/>
+    <rect x="6" y="10" width="80" height="150" rx="8" fill="#FFFFFF"/>
+    <text x="46" y="32" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="9" fill="#555555">取餐碼</text>
+    <text x="46" y="56" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="22" font-weight="700" fill="#27303A">A01</text>
+    <g transform="translate(22 68)" fill="#27303A">
+      <rect x="0" y="0" width="48" height="48" fill="#FFFFFF" stroke="#27303A" stroke-width="2"/>
+      <rect x="4" y="4" width="12" height="12"/><rect x="32" y="4" width="12" height="12"/><rect x="4" y="32" width="12" height="12"/>
+      <rect x="20" y="6" width="6" height="6"/><rect x="22" y="18" width="8" height="4"/><rect x="34" y="22" width="6" height="8"/>
+      <rect x="20" y="30" width="6" height="6"/><rect x="28" y="36" width="8" height="8"/><rect x="40" y="36" width="4" height="8"/>
+      <rect x="6" y="22" width="8" height="4"/>
+    </g>
+    <rect x="14" y="128" width="64" height="20" rx="6" fill="#E3EFE9"/>
+    <text x="46" y="142" text-anchor="middle" font-family="'Noto Sans TC','Microsoft JhengHei',sans-serif" font-size="9" font-weight="700" fill="#2F5247">✓ 可取餐</text>
+  </g>
+
+  <!-- 連結：店家接單 → 顧客取餐 -->
+  <path d="M398 100 C 428 84, 462 84, 490 94" fill="none" stroke="#A63F1F" stroke-width="2" stroke-dasharray="5 5"/>
+  <path d="M484 88 L495 96 L483 101 Z" fill="#A63F1F"/>
+</svg>

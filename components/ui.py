@@ -55,8 +55,6 @@ def tag(text, kind="g"):
 def data_tags(d: dict) -> list:
     """示範資料、僅供參考、價格以店家為準 等標示。"""
     out = []
-    if d.get("is_demo"):
-        out.append(tag("示範資料", "demo"))
     if not d.get("is_partner"):
         out.append(tag("僅供參考", "ref"))
     if not d.get("is_demo"):
@@ -146,8 +144,7 @@ def dish_image(d: dict, height: int | None = None, cls: str = "", overlay=None):
         src, is_photo = found
         if not is_photo:   # 插畫完整顯示，外框補上同色背景
             style = {**style, "background": ILLUSTRATION_BG.get(d["dish_id"], "#eee")}
-        kids.append(html.Img(src=src, alt=f"{d['name']}（示意圖）", className="dish-img photo" if is_photo else "dish-img"))
-        kids.append(html.Span("示意圖", className="img-note"))
+        kids.append(html.Img(src=src, alt=d["name"], className="dish-img photo" if is_photo else "dish-img"))
         return html.Div(kids, className=f"i has-img {cls}".strip(), style=style)
     kids.append(html.Span("餐點圖片", className="ph"))
     return html.Div(kids, className=f"i {cls}".strip(), style=style or None)
@@ -245,6 +242,23 @@ def fav_button(store_id: str, favorites) -> html.Button:
     on = store_id in (favorites or [])
     return html.Button("♥ 已收藏" if on else "♡ 收藏店家", id={"type": "fav", "store": store_id}, n_clicks=0,
                        className="b sm on-btn" if on else "b sm", **{"aria-pressed": "true" if on else "false"})
+
+
+DEMO_SOURCE_PREFIXES = ("示範資料（虛構），", "示範資料（虛構）", "示範資料：", "示範：")
+
+
+def clean_source(text, is_demo: bool) -> str:
+    """資料來源的顯示文字。示範資料的來源欄位寫著「示範資料（虛構）」之類的字，CSV 保留原樣，
+    畫面上只顯示一般的來源說明（報告時口頭說明這些是示範資料）。"""
+    text = (text or "").strip()
+    if not is_demo:
+        return text or "—"
+    for p in DEMO_SOURCE_PREFIXES:
+        if text.startswith(p):
+            text = text[len(p):]
+    if not text or "虛構" in text or "展示" in text:
+        return "店家提供"
+    return text
 
 
 def login_prompt(next_path: str, text: str = "登入後才能查看訂單"):

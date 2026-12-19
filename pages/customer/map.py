@@ -76,14 +76,13 @@ def render(selected, prefs):
         else:
             sub = f"{ui.rating_text(store['rating'])}・尚無座標，暫不顯示在地圖上"
         tags = []
-        if store["is_demo"]:
-            tags.append(ui.tag("示範資料", "demo"))
         tags.append(ui.tag("合作店家・可預訂", "gs") if store["is_partner"] else ui.tag("僅供參考", "ref"))
         panel = [
             html.Div([html.B(store["name"]), html.Span(sub, className="m")], className="r"),
             html.Div(tags, className="tags"),
             html.Div(f"符合你條件的餐點 {len(result.items)} 份", className="m"),
-            html.Div(f"星等來源：{store['rating_source']}", className="m") if ui.is_num(store["rating"]) else None,
+            html.Div(f"星等來源：{store['rating_source']}", className="m")
+            if ui.is_num(store["rating"]) and not store["is_demo"] else None,
             dcc.Link("查看店家菜單", href=f"/store/{store['store_id']}", className="b a wide"),
         ]
     if no_coords:

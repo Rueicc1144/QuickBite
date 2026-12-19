@@ -35,7 +35,7 @@ def layout(app_id=None, **_):
                   html.Button("要求補件", id="ad-docs", className="b", n_clicks=0, disabled=decided),
                   html.Button("退回申請", id="ad-reject", className="b", n_clicks=0, disabled=decided)],
                  className="fl"),
-        html.Div("通過後系統產生開通連結（示範版不寄信，店家在申請進度頁可看到）；所有決定會寫入操作紀錄。",
+        html.Div("通過後系統產生開通連結，店家可在申請進度頁取得；所有決定會寫入操作紀錄。",
                  className="tx"),
     ], className="pn")
     if decided:
@@ -59,7 +59,7 @@ def layout(app_id=None, **_):
             ], className="pn"),
             html.Div([
                 html.B("地圖定位核對"),
-                html.Div("示範版未串接地理編碼：請依申請地址人工核對位置。開通後店家座標為「待補」，"
+                html.Div("請依申請地址人工核對位置。開通後店家座標為「待補」，"
                          "補上之前顧客端不會顯示步行時間。", className="tx"),
                 html.Div(f"申請地址：{f['address']}", className="i map-ph"),
                 html.Div("定位偏差超過 50 公尺請退回補件【假設】", className="tx"),
@@ -68,7 +68,7 @@ def layout(app_id=None, **_):
                          className="r"),
                 html.Div([html.Span("店面照片"), html.Span(f.get("photo_file") or "未上傳", className="tx")],
                          className="r"),
-                html.Div("示範版只記錄檔名，無法預覽檔案內容。", className="tx"),
+                html.Div("目前只記錄檔名，無法預覽檔案內容。", className="tx"),
             ], className="pn"),
         ], className="g11"),
         html.Div([

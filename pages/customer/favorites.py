@@ -48,7 +48,7 @@ def render(prefs):
             html.Div(f"符合你條件的餐點 {info['matches']} 份" if info["matches"] else "目前沒有符合你條件的餐點",
                      className="m"),
             html.Div([ui.tag("可預訂", "gs") if s["is_partner"] else ui.tag("僅供參考", "ref"),
-                      ui.tag("示範資料", "demo") if s["is_demo"] else None], className="tags"),
+                      ], className="tags"),
             dcc.Link("查看店家菜單", href=f"/store/{s['store_id']}", className="b wide"),
         ], className="sec"))
     return cards

@@ -114,7 +114,7 @@ class AdminService:
         store = {
             "store_id": store_id, "name": f["name"], "district": "", "address": f["address"],
             "lat": None, "lng": None, "rating": None, "rating_source": "尚無評價", "store_type": cat.PARTNER,
-            "source_url": "", "source_note": f"由入駐申請 {app_id} 開通（示範）；座標待補",
+            "source_url": "", "source_note": f"由入駐申請 {app_id} 開通；座標待補",
             "captured_on": self._now().date().isoformat(), "is_demo": True,
             "accepting": True, "suspended": False, "phone": f.get("phone", ""),
         }
@@ -311,7 +311,7 @@ def _is_rejected(o) -> bool:
 def store_type_label(s: dict) -> str:
     if s["is_partner"]:
         return "合作店家"
-    return "非合作（示範）" if s["is_demo"] else "真實店家（僅供參考）"
+    return "非合作店家" if s["is_demo"] else "參考店家（未合作）"
 
 
 def coord_status(s: dict, overlap: set) -> str:

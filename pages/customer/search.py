@@ -92,7 +92,7 @@ def render(q, prefs):
         html.B(f"店家 ({len(stores)})"),
         *(store_rows or [html.Div("沒有符合的店家。", className="m")]),
         html.Div([html.B("沒有想找的？"),
-                  html.Button("回報缺少的餐點或店家（示範版未開放）", className="b dis", disabled=True)],
+                  html.Button("回報缺少的餐點或店家", className="b dis", disabled=True, title="尚未開放")],
                  className="sec"),
         _recent(m),
     ]

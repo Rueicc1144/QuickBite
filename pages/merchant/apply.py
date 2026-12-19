@@ -36,7 +36,7 @@ layout = html.Div([
                       _field("ap-owner", "負責人姓名"), _field("ap-phone", "聯絡電話", type="tel"),
                       _field("ap-email", "聯絡 Email（用來開通後台）", type="email"),
                       _field("ap-address", "店家地址")], className="g2c"),
-            html.Div("地圖定位：審核時由平台依地址標出並與店家確認（示範版未開放拖曳校正）。", className="tx"),
+            html.Div("地圖定位：審核時由平台依地址標出並與店家確認。", className="tx"),
             html.Div([html.Span("店家類型", className="tx"), ui.chips("ap-kind", STORE_KINDS, None)], className="fld"),
             html.Div("8 碼統編送出前自動檢查格式", className="tx"),
         ], className="pn"),
@@ -44,8 +44,7 @@ layout = html.Div([
             html.B("② 證明文件"),
             _upload("ap-license", "營業登記證明（必填）"),
             _upload("ap-photo", "店面照片（含招牌）"),
-            html.Div("檔案僅供審核使用，審核完成後不對外顯示。支援 PDF／JPG／PNG，單檔 5 MB 內。"
-                     "示範版只記錄檔名，不儲存檔案內容。", className="tx"),
+            html.Div("檔案僅供審核使用，審核完成後不對外顯示。支援 PDF／JPG／PNG，單檔 5 MB 內。", className="tx"),
         ], className="pn"),
         html.Div([
             html.B("③ 菜單與授權"),

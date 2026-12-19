@@ -56,7 +56,7 @@ def render(store_id, prefs):
     else:
         note = "尚未設定過敏原。"
     hidden = sum(r.excluded.values())
-    tags = [ui.tag("示範資料", "demo")] if store["is_demo"] else []
+    tags = []
     tags.append(ui.tag("合作店家・可預訂", "gs") if store["is_partner"] else ui.tag("僅供參考", "ref"))
     if store["is_partner"] and not store["accepting"]:
         tags.append(ui.tag("今日暫停接單", "g"))
@@ -70,7 +70,7 @@ def render(store_id, prefs):
             *([_dish_row(d, store["is_partner"]) for d in r.items] or
               [html.Div("依你的條件，這家店目前沒有可顯示的餐點。", className="m")]),
             html.Div(f"另有 {hidden} 份因過敏原、預算或營養條件未顯示。", className="m") if hidden else None,
-            html.Div(f"標註來源：{store['source_note'] or '—'}・{store['captured_on']}。{ui.SAFETY_NOTE}",
+            html.Div(f"資料來源：{ui.clean_source(store['source_note'], store['is_demo'])}・{store['captured_on']}。{ui.SAFETY_NOTE}",
                      className="m"),
         ], className="bd"),
     ])

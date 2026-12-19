@@ -97,7 +97,7 @@ def layout(dish_id=None, **_):
 
 @callback(Output("me-img-name", "children"), Input("me-img", "filename"), prevent_initial_call=True)
 def img_name(name):
-    return f"{name}（示範版不儲存圖片）" if name else ""
+    return f"已選擇：{name}" if name else ""
 
 
 @callback(Output("me-msg", "children"), Output("me-go", "pathname"), Output("me-id", "data"),

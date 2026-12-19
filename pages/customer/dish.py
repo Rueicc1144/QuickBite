@@ -34,7 +34,7 @@ def _nutrition_box(d):
         return html.Div([html.B(ui.fmt_num(v, unit) if unit else ui.fmt_num(v)), label])
     box = html.Div([cell(d["protein_g"], "蛋白質"), cell(d["kcal"], "kcal", ""),
                     cell(d["fat_g"], "脂肪"), cell(d["carb_g"], "碳水")], className="bx")
-    note = html.Div(f"營養來源：{d['nutrition_source']}" +
+    note = html.Div(f"營養來源：{ui.clean_source(d['nutrition_source'], d['is_demo'])}" +
                     ("（營養未標示，不估算）" if not d["has_nutrition"] else "") +
                     ("；「—」表示店家未標示此項" if d["has_nutrition"] and
                      not all(ui.is_num(d[c]) for c in cat.NUTRITION_COLS) else ""), className="m")
@@ -81,8 +81,6 @@ def render(dish_id, prefs):
     partner = d["is_partner"]
     tags = [ui.store_chip(d)]
     tags.append(ui.tag("合作店家・可預訂", "gs") if partner else ui.tag("僅供參考", "ref"))
-    if d["is_demo"]:
-        tags.append(ui.tag("示範資料", "demo"))
 
     body = [
         ui.dish_image(d, 180),
@@ -98,7 +96,7 @@ def render(dish_id, prefs):
             html.Div(ui.order_blocked_reason(d), className="alert soft"),
             html.Div(f"營業時間　週一至週五 {wd[0]}–{wd[1]}・週六 {sat[0]}–{sat[1]}"
                      f"{'・週日公休' if hours['sunday_closed'] else ''}", className="m"),
-            html.Div("營養與過敏原標註仍可查看。「開店時通知我」示範版只會記住你的選擇，不會真的推播。", className="m"),
+            html.Div("營養與過敏原標註仍可查看。", className="m"),
         ], className="sec muted"))
     if d.get("description"):
         body.append(html.Div(d["description"], className="m"))
@@ -115,7 +113,7 @@ def render(dish_id, prefs):
     if d.get("store_confirmed_on"):
         source = f"店家確認・{d['store_confirmed_on']}。依標註結果過濾；嚴重過敏者請向店家再確認。"
     else:
-        source = f"{d['allergen_basis']}・團隊標註・{d['captured_on']}。{ui.SAFETY_NOTE}"
+        source = f"{ui.clean_source(d['allergen_basis'], d['is_demo'])}・團隊標註・{d['captured_on']}。{ui.SAFETY_NOTE}"
     body.append(html.Div([f"標註來源：{source}　",
                           html.Button("回報資料有誤", id="open-report", className="linkish", n_clicks=0)],
                          className="m"))
