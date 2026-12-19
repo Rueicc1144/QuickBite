@@ -8,13 +8,13 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 from components import merchant_ui as mui
 from components import ui
 from components.state import ORDERS
-from services.orders import OrderError
+from services.orders import REJECT_REASONS, OrderError
 
 dash.register_page(__name__, path="/merchant/orders", title="快行食客｜訂單管理")
 
 TABS = [("new", "新訂單", ["placed"]), ("doing", "處理中", ["accepted", "preparing"]),
         ("ready", "待取餐", ["ready"]), ("done", "已完成", ["completed", "refunded", "cancelled", "rejected"])]
-ACTIONS = {"placed": [("accept", "接單", "b a"), ("reject", "拒單", "b")],
+ACTIONS = {"placed": [("accept", "接單", "b a")],
            "accepted": [("preparing", "開始製作", "b a")],
            "preparing": [("ready", "製作完成", "b a")]}
 
@@ -61,6 +61,13 @@ def render(_n, tab, _msg):
         note = ui.tag(f"⚠ {o['allergy_note']}", "g") if o["allergy_note"] else "—"
         acts = [html.Button(label, id={"type": "mo-act", "action": a, "order": o["order_id"]},
                             className=cls, n_clicks=0) for a, label, cls in ACTIONS.get(o["status"], [])]
+        if o["status"] == "placed":   # 拒單要選原因，顧客端會看到
+            acts.append(html.Details([
+                html.Summary("拒單 ▾", className="b"),
+                html.Div([html.Button(r, id={"type": "mo-act", "action": f"reject-{i}", "order": o["order_id"]},
+                                      className="b sm", n_clicks=0) for i, r in enumerate(REJECT_REASONS)],
+                         className="menu"),
+            ], className="reject-menu"))
         if o["status"] == "ready":
             acts = [html.Span("等待顧客出示取餐碼", className="tx")]
         body.append(html.Tr([html.Td(html.B(o["order_id"])), html.Td(items), html.Td(o["pickup_code"] or "—"),
@@ -82,7 +89,12 @@ def act(_clicks, _redeem, _submit, code):
         if t in ("mo-redeem", "mo-code"):
             o = ORDERS.redeem(store_id, code)
             return html.Div(f"✓ 取餐碼 {o['pickup_code']} 核銷完成（訂單 {o['order_id']}）", className="toast"), ""
-        fn = {"accept": ORDERS.accept, "reject": ORDERS.reject, "preparing": ORDERS.mark_preparing,
+        if t["action"].startswith("reject-"):
+            reason = REJECT_REASONS[int(t["action"].split("-", 1)[1])]
+            o = ORDERS.reject(t["order"], store_id=store_id, reason=reason)
+            msg = f"訂單 {o['order_id']}：已拒單（{o['reject_reason']}），已自動全額退款"
+            return html.Div(msg, className="toast"), no_update
+        fn = {"accept": ORDERS.accept, "preparing": ORDERS.mark_preparing,
               "ready": ORDERS.mark_ready}[t["action"]]
         o = fn(t["order"], store_id=store_id)
         return html.Div(f"訂單 {o['order_id']}：{o['status_label']}", className="toast"), no_update

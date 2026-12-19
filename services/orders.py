@@ -46,6 +46,9 @@ TRANSITIONS = {
     "completed": set(),
     "refunded": set(),
 }
+REJECT_REASONS = ("餐點售完", "店家忙碌", "已打烊")
+PAY_FAIL_REASONS = ("餘額不足", "連線逾時", "銀行拒絕")
+PAYMENT_HOLD_MIN = 15          # 待付款保留分鐘數【假設】
 ACTIVE = ("pending_payment", "placed", "accepted", "preparing", "ready", "delivering")
 CANCELLABLE = ("placed", "accepted")
 
@@ -114,7 +117,17 @@ CREATE TABLE IF NOT EXISTS order_status_history (
 CREATE INDEX IF NOT EXISTS ix_orders_store ON orders(store_id, status);
 CREATE INDEX IF NOT EXISTS ix_orders_user ON orders(user_id);
 CREATE UNIQUE INDEX IF NOT EXISTS ux_pickup ON orders(store_id, pickup_date, pickup_code);
+CREATE TABLE IF NOT EXISTS reviews (
+    order_id TEXT PRIMARY KEY REFERENCES orders(order_id),
+    store_id TEXT NOT NULL,
+    user_id TEXT NOT NULL,
+    rating INTEGER NOT NULL CHECK (rating BETWEEN 1 AND 5),
+    comment TEXT NOT NULL DEFAULT '',
+    allergen_ok INTEGER,
+    created_at TEXT NOT NULL
+);
 """
+MIGRATIONS = {"reject_reason": "TEXT", "pay_fail_reason": "TEXT"}
 
 
 class OrderService:
@@ -126,6 +139,10 @@ class OrderService:
         self._mem = sqlite3.connect(":memory:", check_same_thread=False) if self.db_path == ":memory:" else None
         with self._conn() as c:
             c.executescript(SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(orders)")}
+            for col, typ in MIGRATIONS.items():   # 舊資料庫補欄位
+                if col not in cols:
+                    c.execute(f"ALTER TABLE orders ADD COLUMN {col} {typ}")
 
     # ---------- 內部 ----------
     def _conn(self) -> sqlite3.Connection:
@@ -234,12 +251,24 @@ class OrderService:
                       (order_id, None, "pending_payment", ts))
             return self._row(c, order_id)
 
-    def pay(self, order_id: str, success: bool = True) -> dict:
-        """模擬付款。成功轉 placed 並配發當日取餐碼；失敗維持待付款。"""
-        if not success:
-            raise OrderError("PAYMENT_FAILED", "付款失敗，訂單保留 15 分鐘")
+    def pay(self, order_id: str, success: bool = True, fail_reason: str | None = None,
+            payment_method: str | None = None) -> dict:
+        """模擬付款。成功轉 placed 並配發當日取餐碼；失敗維持待付款（保留 15 分鐘），沒有扣款。"""
         with self._conn() as c:
             order = self._row(c, order_id)
+            if order["status"] == "pending_payment":
+                created = datetime.fromisoformat(order["created_at"])
+                if (self._now() - created).total_seconds() > PAYMENT_HOLD_MIN * 60:
+                    self._move(c, order, "expired")
+                    c.commit()
+                    raise OrderError("VALIDATION_FAILED", f"超過 {PAYMENT_HOLD_MIN} 分鐘未完成付款，訂單已逾時，請重新下單")
+            if payment_method:
+                c.execute("UPDATE orders SET payment_method=? WHERE order_id=?", (payment_method, order_id))
+            if not success:
+                reason = fail_reason if fail_reason in PAY_FAIL_REASONS else "銀行拒絕"
+                c.execute("UPDATE orders SET pay_fail_reason=? WHERE order_id=?", (reason, order_id))
+                c.commit()
+                raise OrderError("PAYMENT_FAILED", reason)
             self._move(c, order, "placed")
             today = self._now().date().isoformat()
             n = c.execute("SELECT COUNT(*) FROM orders WHERE store_id=? AND pickup_date=?",
@@ -256,6 +285,42 @@ class OrderService:
         if order["status"] not in CANCELLABLE:
             raise OrderError("ORDER_CANNOT_CANCEL", "店家已開始製作，無法取消，請聯絡客服")
         return self._transition(order_id, "cancelled", "refunded")
+
+    def abandon(self, order_id: str, user_id: str | None = None) -> dict:
+        """付款失敗後「返回修改訂單」：放棄這筆未付款的訂單（沒有扣款，不需退款）。"""
+        order = self.get(order_id)
+        if user_id is not None and order["user_id"] != user_id:
+            raise OrderError("FORBIDDEN")
+        if order["status"] != "pending_payment":
+            raise OrderError("VALIDATION_FAILED", "只有待付款的訂單可以放棄")
+        return self._transition(order_id, "cancelled")
+
+    # ---------- 評價（F06） ----------
+    def submit_review(self, order_id: str, user_id: str, rating: int, comment: str = "",
+                      allergen_ok: bool | None = None) -> None:
+        order = self.get(order_id)
+        if order["user_id"] != user_id:
+            raise OrderError("FORBIDDEN")
+        if order["status"] != "completed":
+            raise OrderError("VALIDATION_FAILED", "取餐完成後才能評價")
+        if not (isinstance(rating, int) and 1 <= rating <= 5):
+            raise OrderError("VALIDATION_FAILED", "請選擇 1 到 5 顆星")
+        with self._conn() as c:
+            if c.execute("SELECT 1 FROM reviews WHERE order_id=?", (order_id,)).fetchone():
+                raise OrderError("VALIDATION_FAILED", "這筆訂單已經評價過了")
+            c.execute("INSERT INTO reviews VALUES (?,?,?,?,?,?,?)",
+                      (order_id, order["store_id"], user_id, rating, (comment or "").strip()[:300],
+                       None if allergen_ok is None else int(allergen_ok), self._ts()))
+
+    def get_review(self, order_id: str) -> dict | None:
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM reviews WHERE order_id=?", (order_id,)).fetchone()
+        return dict(r) if r else None
+
+    def store_rating(self, store_id: str) -> tuple[float | None, int]:
+        with self._conn() as c:
+            avg, n = c.execute("SELECT AVG(rating), COUNT(*) FROM reviews WHERE store_id=?", (store_id,)).fetchone()
+        return (round(avg, 1) if avg is not None else None, n)
 
     def get(self, order_id: str) -> dict:
         with self._conn() as c:
@@ -287,8 +352,14 @@ class OrderService:
     def accept(self, order_id, store_id=None):
         return self._transition(order_id, "accepted", store_id=store_id)
 
-    def reject(self, order_id, store_id=None):
-        return self._transition(order_id, "rejected", "refunded", store_id=store_id)
+    def reject(self, order_id, store_id=None, reason: str | None = None):
+        """店家拒單：記錄原因（顧客端會看到），自動全額退款。"""
+        if reason is not None and reason not in REJECT_REASONS:
+            raise OrderError("VALIDATION_FAILED", "請選擇拒單原因")
+        self._transition(order_id, "rejected", "refunded", store_id=store_id)   # 先檢查歸屬與狀態
+        with self._conn() as c:
+            c.execute("UPDATE orders SET reject_reason=? WHERE order_id=?", (reason, order_id))
+            return self._row(c, order_id)
 
     def mark_preparing(self, order_id, store_id=None):
         return self._transition(order_id, "preparing", store_id=store_id)

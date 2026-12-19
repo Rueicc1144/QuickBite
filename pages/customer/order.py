@@ -6,8 +6,11 @@ import dash
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
-from components.state import DEMO_USER_ID, ORDERS, location_of
+from dataclasses import replace
+
+from components.state import ADMIN, DEMO_USER_ID, ORDERS, location_of, to_prefs
 from services import catalog as cat
+from services.filtering import list_dishes
 from services.orders import CANCELLABLE, OrderError
 from services.walking import haversine_m, walking_minutes
 
@@ -15,6 +18,7 @@ dash.register_page(__name__, path_template="/order/<order_id>", title="快行食
 
 STEPS = [("placed", "已送出"), ("accepted", "已接單"), ("preparing", "製作中"), ("ready", "可取餐")]
 STEP_INDEX = {"placed": 0, "accepted": 1, "preparing": 2, "ready": 3, "delivering": 3, "completed": 3}
+TERMINAL = ("completed", "cancelled", "rejected", "expired", "refunded", "no_show")
 
 
 def layout(order_id=None, **_):
@@ -33,7 +37,58 @@ def layout(order_id=None, **_):
             ], className="sheet-panel"),
         ], id="cancel-sheet", className="sheet"),
         html.Div(id="od-msg"),
+        html.Div(id="fb-done"),
     ])
+
+
+def _alternatives(o, prefs):
+    """⑱ 改點這些？：同店其他符合條件的餐點（店家還能接單時）＋附近其他合作店家的餐點。"""
+    p, loc = to_prefs(prefs), location_of(prefs)
+    reason = o.get("reject_reason")
+    ordered = {i["dish_id"] for i in o["items"]}
+    items = [d for d in list_dishes(replace(p, sort="推薦"), loc).items
+             if d["is_partner"] and d["dish_id"] not in ordered and not ui.order_blocked_reason(d)]
+    same = [d for d in items if d["store_id"] == o["store_id"]] if reason == "餐點售完" else []
+    other = [d for d in items if d["store_id"] != o["store_id"]]
+    picks = [(d, "同店・符合你的條件") for d in same[:1]] + \
+        [(d, f"{ui.walk_text(d['walk_min']) or '附近'}・符合你的條件") for d in other[:2]]
+    if not picks:
+        return None
+    rows = [html.Div([
+        html.Div(html.Span("餐點圖片", className="ph"), className="i alt-img"),
+        html.Div([html.B(d["name"]), html.Div(f"{ui.price(d['price_twd'])}・{sub}", className="m")], className="grow"),
+        dcc.Link("訂這份", href=f"/checkout/{d['dish_id']}", className="b a") if d["store_id"] == o["store_id"]
+        else dcc.Link("查看", href=f"/dish/{d['dish_id']}", className="b"),
+    ], className="alt-row") for d, sub in picks]
+    return html.Div([html.B("改點這些？"), *rows], className="sec")
+
+
+def _feedback(o):
+    """⑭ 取餐完成與回饋：星等、過敏原標註是否正確（有誤會送到平台的標註回報）。"""
+    review = ORDERS.get_review(o["order_id"])
+    head = [html.Div("完成圖示", className="i hero-sm center-block"),
+            html.B("用餐愉快！", className="title center"),
+            html.Div(f"取餐碼 {o['pickup_code']} 已核銷。", className="m center")]
+    if review:
+        return html.Div([*head, html.Div(f"已收到你的回饋：{'★' * review['rating']}{'☆' * (5 - review['rating'])}，謝謝！",
+                                         className="toast"),
+                         dcc.Link("回首頁", href="/", className="b a wide")], className="sec")
+    allergen_opts = [{"label": label, "value": key} for key, label in cat.ALLERGENS]
+    return html.Div([
+        *head,
+        html.B("這家店怎麼樣？"),
+        dcc.RadioItems(id="fb-rating", options=[{"label": "★" * i, "value": i} for i in range(1, 6)], value=None,
+                       className="chips stars", inline=True, labelClassName="c"),
+        html.B("餐點的過敏原標註正確嗎？"),
+        html.Div("幫我們把資料變準，也保護下一位使用者", className="m"),
+        ui.segmented("fb-allergen-ok", ["正確", "有誤或不確定"], None),
+        dcc.Dropdown(id="fb-allergen", options=allergen_opts, placeholder="哪一項有疑問？", searchable=False,
+                     className="hidden"),
+        dcc.Textarea(id="fb-comment", placeholder="說明（選填）", maxLength=300, className="f input area"),
+        html.Div(id="fb-msg"),
+        html.Div([dcc.Link("略過，回首頁", href="/", className="b"),
+                  html.Button("送出回饋", id="fb-submit", className="b a", n_clicks=0)], className="cta flat"),
+    ], className="sec")
 
 
 def _steps(status):
@@ -42,14 +97,20 @@ def _steps(status):
                      for i, (_, label) in enumerate(STEPS)], className="st4")
 
 
-@callback(Output("od-body", "children"), Input("od-poll", "n_intervals"), Input("od-id", "data"),
-          Input("od-msg", "children"), State("prefs", "data"))
-def render(_n, order_id, _msg, prefs):
+@callback(Output("od-body", "children"), Output("od-poll", "disabled"),
+          Input("od-poll", "n_intervals"), Input("od-id", "data"),
+          Input("od-msg", "children"), Input("fb-done", "children"), State("prefs", "data"))
+def render(_n, order_id, _msg, _fb, prefs):
     try:
         o = ORDERS.get(order_id)
     except OrderError:
         return html.Div([ui.header(html.B("訂單追蹤"), left=ui.back_button("/orders")),
-                         html.Div("找不到這筆訂單。", className="bd m")])
+                         html.Div("找不到這筆訂單。", className="bd m")]), True
+    return _render(o, prefs), o["status"] in TERMINAL   # 訂單結束後停止輪詢，避免回饋表單被重畫
+
+
+def _render(o, prefs):
+    order_id = o["order_id"]
     store = cat.get_store(o["store_id"])
     loc = location_of(prefs)
     dist = haversine_m(loc["lat"], loc["lng"], store["lat"], store["lng"])
@@ -60,16 +121,29 @@ def render(_n, order_id, _msg, prefs):
                               className="r"),
                      html.Div(f"{items}・{ui.price(o['total'])}", className="m")], className="sec")
     body = [head]
-    if status in ("rejected", "refunded", "cancelled", "expired"):
-        # 拒單後會自動轉為已退款，要從狀態紀錄判斷原因
-        title = "店家無法接這筆訂單" if "rejected" in ORDERS.history(order_id) else "訂單已取消"
-        body.append(html.Div([html.B(title, style={"fontSize": "18px"}),
-                              html.Div("款項已全額退回（模擬）。", className="m"),
+    history = ORDERS.history(order_id) if status in TERMINAL else []
+    if "rejected" in history:
+        reason = o.get("reject_reason") or "店家忙碌"
+        body.insert(0, html.Div([html.Span("推播通知示意", className="m"),
+                                 html.B(f"{store['name']} 無法接單"),
+                                 html.Div(f"原因：{reason}，款項會退回", className="m")], className="push"))
+        body.append(html.Div([html.B("店家無法接單", className="title"),
+                              html.Div(f"原因：{reason}", className="alert"),
+                              html.Div(f"已付款項將全額退回 {o['payment_method'] or '原付款方式'}"
+                                       "（示範版為模擬退款），退款進度可在訂單查看。", className="m")], className="sec"))
+        body.append(_alternatives(o, prefs))
+        body.append(dcc.Link("回首頁看更多", href="/", className="b wide"))
+    elif status in ("cancelled", "refunded", "expired"):
+        paid = "placed" in history
+        title = "訂單已逾時" if status == "expired" else "訂單已取消"
+        note = "款項已全額退回（模擬）。" if paid else "這筆訂單沒有完成付款，沒有扣款。"
+        body.append(html.Div([html.B(title, className="title"), html.Div(note, className="m"),
                               dcc.Link("回首頁看其他餐點", href="/", className="b a wide")], className="sec"))
+    elif status == "pending_payment":
+        body.append(html.Div([html.B("尚未完成付款"), html.Div("訂單尚未成立，沒有扣款。", className="m"),
+                              dcc.Link("繼續付款", href=f"/pay/{order_id}", className="b a wide")], className="sec"))
     elif status == "completed":
-        body.append(html.Div([html.B("取餐完成，謝謝！", style={"fontSize": "18px"}),
-                              html.Div(f"取餐碼 {o['pickup_code']} 已核銷。", className="m"),
-                              dcc.Link("回首頁", href="/", className="b a wide")], className="sec"))
+        body.append(_feedback(o))
     else:
         body[0].children.append(_steps(status))
         body[0].children.append(html.Div(f"目前狀態：{o['status_label']}", className="status-line"))
@@ -89,8 +163,9 @@ def render(_n, order_id, _msg, prefs):
         body.append(html.Div(ui.tag(f"過敏提醒：已通知店家{o['allergy_note']}，取餐時請再向店員確認", "g"),
                              className="sec"))
     can_cancel = status in CANCELLABLE
+    hide_cancel = status in TERMINAL or status == "pending_payment"
     body.append(html.Button("取消訂單", id="open-cancel", n_clicks=0, disabled=not can_cancel,
-                            className="b" if can_cancel else "b dis"))
+                            className="hidden" if hide_cancel else ("b" if can_cancel else "b dis")))
     if status in ("preparing", "ready"):
         body.append(html.Div("店家已開始製作，無法取消；如有問題請聯絡店家。", className="m"))
     return html.Div([
@@ -118,3 +193,29 @@ def do_cancel(n, order_id):
     except OrderError as e:
         return html.Div(f"無法取消：{e.message}", className="alert toast")
     return html.Div("已取消訂單，款項全額退回（模擬）。", className="toast")
+
+
+@callback(Output("fb-allergen", "className"), Input("fb-allergen-ok", "value"), prevent_initial_call=True)
+def _toggle_allergen(ok):
+    return "" if ok == "有誤或不確定" else "hidden"
+
+
+@callback(Output("fb-msg", "children"), Output("fb-done", "children"), Input("fb-submit", "n_clicks"),
+          State("od-id", "data"), State("fb-rating", "value"), State("fb-allergen-ok", "value"),
+          State("fb-allergen", "value"), State("fb-comment", "value"), prevent_initial_call=True)
+def submit_feedback(n, order_id, rating, ok, allergen, comment):
+    if not n:
+        return no_update, no_update
+    if not rating:
+        return html.Div("請先選擇星等", className="alert"), no_update
+    if ok == "有誤或不確定" and not allergen:
+        return html.Div("請選擇哪一項過敏原標註有疑問", className="alert"), no_update
+    try:
+        ORDERS.submit_review(order_id, DEMO_USER_ID, int(rating), comment,
+                             allergen_ok=None if ok is None else ok == "正確")
+        if ok == "有誤或不確定":
+            for item in ORDERS.get(order_id)["items"]:   # 送到平台的過敏原標註回報（A4）
+                ADMIN.submit_report(item["dish_id"], allergen, comment)
+    except OrderError as e:
+        return html.Div(e.message, className="alert"), no_update
+    return None, "done"

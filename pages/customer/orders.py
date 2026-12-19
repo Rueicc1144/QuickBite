@@ -27,6 +27,8 @@ def _card(o):
         html.Div(f"{items}・{ui.price(o['total'])}", className="m"),
         html.Div([html.Span(f"取餐碼 {o['pickup_code']}" if o["pickup_code"] else o["created_at"][5:16].replace("T", " "),
                             className="m"),
+                  dcc.Link("繼續付款", href=f"/pay/{o['order_id']}", className="b a")
+                  if o["status"] == "pending_payment" else
                   dcc.Link("查看進度" if active else "查看明細", href=f"/order/{o['order_id']}",
                            className="b a" if active else "b")], className="r"),
     ], className="sec accent" if active else "sec")

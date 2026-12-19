@@ -7,11 +7,12 @@ from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 from components import ui
 from components.state import DEMO_USER_ID, ORDERS, merged
 from services import catalog as cat
-from services.orders import SCENARIOS, OrderError, allergy_note_for, compute_amount
+from services.orders import PAY_FAIL_REASONS, SCENARIOS, OrderError, allergy_note_for, compute_amount
 
 dash.register_page(__name__, path_template="/checkout/<dish_id>", title="快行食客｜確認訂單")
 
 PAYMENTS = ["Apple Pay", "LINE Pay", "信用卡"]
+DEMO_PAY_RESULTS = ["成功", *PAY_FAIL_REASONS]
 # 商務內用的到店時間：午餐時段每 15 分鐘一格（Dash 4 的 dcc.Input 不支援 type="time"）
 ARRIVAL_TIMES = [f"{h:02d}:{m:02d}" for h in range(11, 15) for m in (0, 15, 30, 45)]
 
@@ -67,7 +68,13 @@ def layout(dish_id=None, **_):
             ], className="sec"),
             html.Div([html.B("支付方式（示範：模擬付款）"),
                       dcc.RadioItems(id="co-pay", options=PAYMENTS, value="Apple Pay", className="list-radio",
-                                     labelClassName="f")], className="sec"),
+                                     labelClassName="f"),
+                      html.Details([
+                          html.Summary("示範：模擬付款結果", className="m"),
+                          dcc.RadioItems(id="co-demo-pay", options=DEMO_PAY_RESULTS, value="成功",
+                                         className="chips", inline=True, labelClassName="c"),
+                          html.Div("只用來展示付款失敗畫面；正式版由支付業者回傳結果。", className="m"),
+                      ], className="demo-box")], className="sec"),
             html.Div([html.B("發票"),
                       ui.segmented("co-inv", ["手機載具", "統編"], "手機載具"),
                       html.Div([html.Span("統一編號"),
@@ -81,7 +88,7 @@ def layout(dish_id=None, **_):
                                className="r")], className="sec"),
             html.Div(id="co-error"),
         ], className="bd"),
-        html.Div(html.Button(id="co-submit", className="b a", n_clicks=0), className="cta"),
+        html.Div(html.Button(id="co-submit", className="b a needs-net", n_clicks=0), className="cta"),
     ])
 
 
@@ -133,8 +140,8 @@ def summary(q, scenario, taxid, inv, dish_id, prefs):
           State("co-scenario", "value"), State("co-time", "value"), State("co-party", "value"),
           State("co-address", "value"), State("co-pay", "value"), State("co-inv", "value"),
           State("co-taxid", "value"), State("co-ack", "value"), State("prefs", "data"),
-          prevent_initial_call=True)
-def submit(n, dish_id, key, q, scenario, time_, party, address, pay, inv, taxid, ack, prefs):
+          State("co-demo-pay", "value"), prevent_initial_call=True)
+def submit(n, dish_id, key, q, scenario, time_, party, address, pay, inv, taxid, ack, prefs, demo_pay):
     if not n:
         return no_update, no_update
     d = cat.get_dish(dish_id)
@@ -148,7 +155,13 @@ def submit(n, dish_id, key, q, scenario, time_, party, address, pay, inv, taxid,
             address=address if scenario == "送至客戶處" else None,
             payment_method=pay, invoice_type=inv, invoice_value=taxid if inv == "統編" else None)
         if order["status"] == "pending_payment":
-            order = ORDERS.pay(order["order_id"])     # 模擬付款：一律成功
+            try:
+                ok = demo_pay in (None, "成功")
+                order = ORDERS.pay(order["order_id"], success=ok, fail_reason=None if ok else demo_pay)
+            except OrderError as e:
+                if e.code == "PAYMENT_FAILED":
+                    return f"/pay/{order['order_id']}", None     # ⑲ 付款失敗：訂單保留，沒有扣款
+                raise
     except OrderError as e:
         return no_update, html.Div(f"無法送出：{e.message}", className="alert")
     return f"/order/{order['order_id']}", None

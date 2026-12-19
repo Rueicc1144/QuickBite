@@ -5,7 +5,7 @@ from services import catalog as cat
 from services.admin import AdminService
 from services.auth import ADMINS_CSV, AuthService
 from services.filtering import DEFAULT_BUDGET, DEFAULT_KCAL_CAP, Prefs
-from services.locations import DEFAULT_LOCATION_ID, get_location
+from services.locations import DEFAULT_LOCATION_ID, resolve_location
 from services.merchant import MerchantService
 from services.orders import DEFAULT_DB, OrderService
 
@@ -24,6 +24,8 @@ DEFAULT_PREFS = {
     "sort": "推薦",
     "loc": DEFAULT_LOCATION_ID,
     "include_real": False,
+    "gps": None,              # 使用「目前定位」時的座標，只存在使用者的瀏覽器
+    "notify_stores": [],      # 「開店時通知我」的店家（示範版不會真的推播）
 }
 
 _DB = os.environ.get("QB_DB", DEFAULT_DB)
@@ -44,4 +46,5 @@ def to_prefs(prefs: dict | None) -> Prefs:
 
 
 def location_of(prefs: dict | None) -> dict:
-    return get_location(merged(prefs)["loc"])
+    m = merged(prefs)
+    return resolve_location(m["loc"], m.get("gps"))

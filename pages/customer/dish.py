@@ -1,9 +1,9 @@
 """⑧ 餐點詳情（D04，合作店家）與 ㉓ 非合作店家餐點（D06），含「回報資料有誤」（D08）。"""
 import dash
-from dash import Input, Output, State, callback, ctx, dcc, html, no_update
+from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
-from components.state import ADMIN, location_of, to_prefs
+from components.state import ADMIN, MERCHANT, location_of, merged, to_prefs
 from services.orders import OrderError
 from services import catalog as cat
 from services.walking import haversine_m, walking_minutes
@@ -89,10 +89,16 @@ def render(dish_id, prefs):
                  className="r"),
         html.Div(tags, className="tags"),
     ]
-    if partner and ui.order_blocked_reason(d):
-        body.append(html.Div([html.B(ui.order_blocked_reason(d)),
-                              html.Div("目前不能線上預訂這道餐點，可以先看看其他餐點。", className="m")],
-                             className="sec muted"))
+    if partner and ui.order_blocked_reason(d):   # ㉒ 例外：暫停接單／已打烊／售完（D05）
+        hours = MERCHANT.get_settings(d["store_id"])
+        wd, sat = hours["hours_weekday"], hours["hours_sat"]
+        body.append(html.Div([
+            html.B("目前無法預訂", className="title"),
+            html.Div(ui.order_blocked_reason(d), className="alert soft"),
+            html.Div(f"營業時間　週一至週五 {wd[0]}–{wd[1]}・週六 {sat[0]}–{sat[1]}"
+                     f"{'・週日公休' if hours['sunday_closed'] else ''}", className="m"),
+            html.Div("營養與過敏原標註仍可查看。「開店時通知我」示範版只會記住你的選擇，不會真的推播。", className="m"),
+        ], className="sec muted"))
     if d.get("description"):
         body.append(html.Div(d["description"], className="m"))
     if not partner:
@@ -113,7 +119,11 @@ def render(dish_id, prefs):
 
     blocked = ui.order_blocked_reason(d)
     if partner and blocked:
-        cta = html.Button(blocked, className="b dis", disabled=True)
+        notified = d["store_id"] in merged(prefs).get("notify_stores", [])
+        cta = [html.Button("目前無法預訂", className="b dis", disabled=True),
+               html.Button("已設定開店通知 ✓" if notified else "開店時通知我",
+                           id={"type": "notify-store", "store": d["store_id"]}, n_clicks=0,
+                           className="b on-btn" if notified else "b")]
     elif partner:
         cta = dcc.Link(f"訂這份　{ui.price(d['price_twd'])}", href=f"/checkout/{d['dish_id']}", className="b a")
     else:
@@ -122,6 +132,7 @@ def render(dish_id, prefs):
         ui.header(html.B("餐點詳情"), html.Span(className="spacer"), left=ui.back_button()),
         html.Div(body, className="bd"),
         html.Div(cta, className="cta"),
+        html.Div(id="notify-msg"),
     ])
 
 
@@ -145,3 +156,17 @@ def submit_report(n, dish_id, allergen, desc):
     except OrderError as e:
         return html.Div(e.message, className="alert")
     return html.Div("✓ 已收到回報，謝謝你。平台處理後會更新標註。", className="toast")
+
+
+@callback(Output("prefs", "data", allow_duplicate=True),
+          Input({"type": "notify-store", "store": ALL}, "n_clicks"), State("prefs", "data"),
+          prevent_initial_call=True)
+def toggle_notify(_clicks, prefs):
+    """開店時通知我：只記在使用者的瀏覽器，示範版不會真的推播。"""
+    if not ctx.triggered or not ctx.triggered[0]["value"]:
+        return no_update
+    m = merged(prefs)
+    sid = ctx.triggered_id["store"]
+    stores = list(m.get("notify_stores") or [])
+    stores = [s for s in stores if s != sid] if sid in stores else stores + [sid]
+    return {**m, "notify_stores": stores}

@@ -16,3 +16,15 @@ def get_location(loc_id: str | None) -> dict:
         if loc["id"] == loc_id:
             return loc
     return LOCATIONS[0]
+
+
+GPS_ID = "loc_gps"
+
+
+def resolve_location(loc_id: str | None, gps: dict | None = None) -> dict:
+    """使用者目前選的地點。選「目前定位」但還沒取得位置時，座標為 None（畫面顯示 ⑳ 定位未開啟）。"""
+    if loc_id == GPS_ID:
+        if gps and gps.get("lat") is not None and gps.get("lng") is not None:
+            return {"id": GPS_ID, "name": "目前定位", "lat": float(gps["lat"]), "lng": float(gps["lng"])}
+        return {"id": GPS_ID, "name": "尚未取得", "lat": None, "lng": None}
+    return get_location(loc_id)

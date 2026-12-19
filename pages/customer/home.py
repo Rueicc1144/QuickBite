@@ -7,7 +7,7 @@ from components.state import location_of, merged, to_prefs
 from services import catalog as cat
 from services.filtering import (ALL_CLOSED, NO_ALLERGEN_SAFE, NO_BUDGET_MATCH, NO_GOAL_MATCH, NO_NEARBY,
                                 Prefs, count_with, list_dishes)
-from services.locations import LOCATIONS
+from services.locations import GPS_ID, LOCATIONS
 from services.ranking import SORTS
 
 dash.register_page(__name__, path="/", title="快行食客｜首頁")
@@ -55,6 +55,9 @@ def _sort_sheet():
 
 def _loc_sheet():
     return ui.sheet("loc-sheet", "切換地點", [
+        html.Button([html.Span("◎ 使用目前定位"), html.Span(id="l-gps-state", className="m")],
+                    id="loc-gps", className="f row-link", n_clicks=0),
+        html.Div("我們只在你使用 App 時取得位置，用來顯示附近餐點與步行時間；位置只存在你的瀏覽器。", className="m"),
         html.Div("常用外勤地點", className="m"),
         dcc.RadioItems(id="l-loc", options=[{"label": l["name"], "value": l["id"]} for l in LOCATIONS],
                        value=LOCATIONS[0]["id"], className="list-radio", labelClassName="f"),
@@ -76,8 +79,23 @@ layout = html.Div([
     html.Div([html.Div(id="h-count", className="m"),
               html.Button(id="open-sort", className="c", n_clicks=0)], className="r pad"),
     html.Div(id="h-list", className="bd"),
+    html.Div(id="geo-wrap"),   # 使用者按下「使用目前定位」才放入 dcc.Geolocation，避免一進首頁就要求授權
     _filter_sheet(), _sort_sheet(), _loc_sheet(),
 ])
+
+
+def _no_location():
+    """⑳ 例外：定位未開啟（C08）。"""
+    return html.Div([
+        html.Div("插圖", className="i", style={"width": "120px", "height": "120px"}),
+        html.B("需要位置才能算步行時間", style={"fontSize": "18px"}),
+        html.Div("我們只在你使用 App 時取得位置，用來顯示附近餐點與步行時間", className="m"),
+        html.Button("開啟定位權限", id={"type": "gps-retry", "n": 0}, className="b a wide", n_clicks=0),
+        html.Button("手動選擇常用地點", id={"type": "open-loc-dyn", "n": 1}, className="b wide", n_clicks=0),
+        html.Button("輸入下一個案件的地址（示範版未開放）", className="b dis wide", disabled=True),
+        html.Div("不開啟定位也能使用，步行時間會以你選的地點計算。若瀏覽器已封鎖定位，請到瀏覽器的網站設定允許。",
+                 className="m"),
+    ], className="empty")
 
 
 # ---------- 列表 ----------
@@ -119,7 +137,7 @@ def _empty_state(p: Prefs, loc: dict, reason: str):
         html.B("沒有符合條件的餐點", style={"fontSize": "18px"}),
         html.Div(msg, className="m"),
         *actions,
-        html.Button("切換地點", id="empty-loc", className="b wide", n_clicks=0),
+        html.Button("切換地點", id={"type": "open-loc-dyn", "n": 0}, className="b wide", n_clicks=0),
         html.Div("我們不會自動修改你的設定", className="m"),
     ], className="empty")
 
@@ -140,6 +158,10 @@ def render(prefs):
                            dcc.Link("先完成設定 ›", href="/settings", className="b a")], className="banner")
     count = [f"{len(r.items)} 份餐點符合條件（依標註結果過濾）", html.Br(),
              f"已隱藏 {r.hidden_unconfirmed} 份（過敏原或營養未確認）"]
+    if loc["lat"] is None:   # 選了「目前定位」但沒有取得位置
+        goal_cls = "c on" if p.goal != "不限" else "c"
+        return (loc["name"], chip_a, chip_b, chip_g, goal_cls, f"排序：{p.sort} ▽",
+                "尚未取得位置", _no_location(), banner)
     if not r.items:
         body = _empty_state(p, loc, r.reason)
     else:
@@ -166,7 +188,50 @@ def _toggle(opener_ids, sheet_id, extra_close=()):
 
 _toggle(["chip-allergen", "chip-budget", "chip-goal"], "filter-sheet", extra_close=["f-apply"])
 _toggle(["open-sort"], "sort-sheet")
-_toggle(["open-loc", "empty-loc"], "loc-sheet")
+_toggle(["open-loc"], "loc-sheet")
+
+
+@callback(Output("loc-sheet", "className", allow_duplicate=True),
+          Input({"type": "open-loc-dyn", "n": ALL}, "n_clicks"), prevent_initial_call=True)
+def _open_loc_dynamic(clicks):
+    """空狀態與定位未開啟畫面上的「切換地點」（動態產生的按鈕）。"""
+    if not ctx.triggered or not ctx.triggered[0]["value"]:
+        return no_update
+    return "sheet open"
+
+
+# ---------- 目前定位（⑳） ----------
+@callback(Output("geo-wrap", "children"), Output("loc-sheet", "className", allow_duplicate=True),
+          Input("loc-gps", "n_clicks"), Input({"type": "gps-retry", "n": ALL}, "n_clicks"),
+          prevent_initial_call=True)
+def request_gps(*_):
+    if not ctx.triggered or not ctx.triggered[0]["value"]:
+        return no_update, no_update
+    geo = dcc.Geolocation(id="geo", high_accuracy=False, timeout=8000, maximum_age=60000,
+                          show_alert=False, update_now=True)
+    return geo, "sheet"
+
+
+@callback(Output("prefs", "data", allow_duplicate=True),
+          Input("geo", "position"), Input("geo", "position_error"), State("prefs", "data"),
+          prevent_initial_call=True)
+def got_gps(position, error, prefs):
+    # 元件剛放入畫面時兩個屬性都會被當成「觸發」，所以直接看值，不看是哪個屬性觸發
+    m = merged(prefs)
+    triggered = {t["prop_id"] for t in ctx.triggered}
+    if "geo.position_error" in triggered and error:
+        return {**m, "loc": GPS_ID, "gps": None}      # 拒絕授權或逾時 → 顯示 ⑳
+    if position and position.get("lat") is not None:
+        return {**m, "loc": GPS_ID, "gps": {"lat": position["lat"], "lng": position["lon"]}}
+    return no_update
+
+
+@callback(Output("l-gps-state", "children"), Input("prefs", "data"))
+def gps_state(prefs):
+    m = merged(prefs)
+    if m["loc"] != GPS_ID:
+        return ""
+    return "目前使用" if m.get("gps") else "尚未取得"
 
 
 # ---------- 篩選面板 ----------
