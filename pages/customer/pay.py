@@ -5,7 +5,7 @@ import dash
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
-from components.state import DEMO_USER_ID, ORDERS
+from components.state import ORDERS, current_user_id
 from services.orders import PAY_FAIL_REASONS, PAYMENT_HOLD_MIN, OrderError
 
 dash.register_page(__name__, path_template="/pay/<order_id>", title="快行食客｜付款失敗")
@@ -19,7 +19,7 @@ def layout(order_id=None, **_):
     except OrderError:
         return html.Div([ui.header(html.B("付款"), left=ui.back_button("/orders")),
                          html.Div("找不到這筆訂單。", className="bd m")])
-    if o["user_id"] != DEMO_USER_ID:
+    if o["user_id"] != current_user_id():
         return html.Div([ui.header(html.B("付款"), left=ui.back_button("/orders")),
                          html.Div("找不到這筆訂單。", className="bd m")])
     if o["status"] != "pending_payment":
@@ -70,8 +70,10 @@ def act(_r, _b, order_id, method, demo):
     if not ctx.triggered or not ctx.triggered[0]["value"]:
         return no_update, no_update
     o = ORDERS.get(order_id)
+    if o["user_id"] != current_user_id():
+        return no_update, html.Div("找不到這筆訂單。", className="alert")
     if ctx.triggered_id == "pf-back":
-        ORDERS.abandon(order_id, user_id=DEMO_USER_ID)    # 放棄這筆未付款的訂單，回確認訂單頁重新填
+        ORDERS.abandon(order_id, user_id=current_user_id() or "-")    # 放棄這筆未付款的訂單，回確認訂單頁重新填
         return f"/checkout/{o['items'][0]['dish_id']}", None
     try:
         ok = demo in (None, "成功")

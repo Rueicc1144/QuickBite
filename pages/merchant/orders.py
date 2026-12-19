@@ -8,15 +8,27 @@ from dash import ALL, Input, Output, State, callback, ctx, dcc, html, no_update
 from components import merchant_ui as mui
 from components import ui
 from components.state import ORDERS
-from services.orders import REJECT_REASONS, OrderError
+from datetime import datetime, timedelta
+
+from services.orders import ACCEPT_TIMEOUT_MIN, REJECT_REASONS, OrderError
 
 dash.register_page(__name__, path="/merchant/orders", title="快行食客｜訂單管理")
 
 TABS = [("new", "新訂單", ["placed"]), ("doing", "處理中", ["accepted", "preparing"]),
-        ("ready", "待取餐", ["ready"]), ("done", "已完成", ["completed", "refunded", "cancelled", "rejected"])]
+        ("ready", "待取餐", ["ready"]), ("done", "已完成", ["completed", "refunded", "cancelled", "rejected", "no_show", "expired"])]
 ACTIONS = {"placed": [("accept", "接單", "b a")],
            "accepted": [("preparing", "開始製作", "b a")],
            "preparing": [("ready", "製作完成", "b a")]}
+
+
+def _status_cell(o):
+    tags = [ui.tag(o["status_label"], "g")]
+    if o["status"] == "placed":   # updated_at 為進入「已送出」的時間
+        deadline = datetime.fromisoformat(o["updated_at"]) + timedelta(minutes=ACCEPT_TIMEOUT_MIN)
+        tags.append(html.Div(f"請在 {deadline:%H:%M} 前接單，逾時自動退款", className="tx warn"))
+    if o.get("reject_reason"):
+        tags.append(html.Div(o["reject_reason"], className="tx"))
+    return tags
 
 
 def layout(**_):
@@ -71,7 +83,7 @@ def render(_n, tab, _msg):
         if o["status"] == "ready":
             acts = [html.Span("等待顧客出示取餐碼", className="tx")]
         body.append(html.Tr([html.Td(html.B(o["order_id"])), html.Td(items), html.Td(o["pickup_code"] or "—"),
-                             html.Td(when), html.Td(note), html.Td(ui.tag(o["status_label"], "g")),
+                             html.Td(when), html.Td(note), html.Td(_status_cell(o)),
                              html.Td(html.Div(acts, className="fl"))]))
     return options, html.Table([html.Thead(head), html.Tbody(body)], className="t")
 

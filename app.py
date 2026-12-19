@@ -21,7 +21,7 @@ _load_env()
 import dash  # noqa: E402
 from dash import Input, Output, dcc, html  # noqa: E402
 
-from components.state import DEFAULT_PREFS  # noqa: E402
+from components.state import CUSTOMERS, DEFAULT_PREFS, current_user_id  # noqa: E402
 
 app = dash.Dash(
     __name__,
@@ -41,6 +41,7 @@ app.layout = html.Div([
     dcc.Location(id="url"),
     # 使用者偏好存在瀏覽器（localStorage），重新整理後仍保留
     dcc.Store(id="prefs", storage_type="local", data=DEFAULT_PREFS),
+    dcc.Store(id="prefs-synced"),   # 登入中時把偏好同步到帳號
     html.Div(dash.page_container, id="screen"),
     html.Nav([dcc.Link(label, href=href, id=f"nav-{i}", className="") for i, (href, label) in enumerate(NAV)],
              id="bottom-nav", className="v"),
@@ -56,9 +57,19 @@ def _nav(path):
     path = path or "/"
     if path.startswith(("/merchant", "/admin")):
         return ("wide", *[""] * len(NAV))
-    section = "/orders" if path.startswith(("/orders", "/order/")) else \
-        "/me" if path.startswith(("/me", "/settings")) else "/"
+    section = "/orders" if path.startswith(("/orders", "/order/", "/pay/")) else \
+        "/me" if path.startswith(("/me", "/settings", "/favorites", "/login")) else "/"
     return ("phone", *["on" if href == section else "" for href, _ in NAV])
+
+
+@app.callback(Output("prefs-synced", "data"), Input("prefs", "data"), prevent_initial_call=True)
+def _sync_prefs(prefs):
+    """登入中的顧客：偏好變更時存到帳號（訪客只存在瀏覽器）。"""
+    uid = current_user_id()
+    if uid and prefs:
+        CUSTOMERS.save_prefs(uid, prefs)
+        return uid
+    return None
 
 
 if __name__ == "__main__":

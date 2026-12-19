@@ -60,7 +60,7 @@ def render(selected, prefs):
         panel = [html.B("點大頭針查看店家"),
                  html.Div("星等標在大頭針上；所有大頭針大小相同。", className="m")]
     else:
-        result = list_dishes(replace(to_prefs(prefs), include_real=True), loc,
+        result = list_dishes(replace(to_prefs(prefs), include_real=True, favorites_only=False), loc,
                              df=cat.dishes_with_store().query("store_id == @selected"))
         has_coords = ui.is_num(store["lat"])
         if has_coords:

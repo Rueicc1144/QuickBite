@@ -293,3 +293,9 @@ body.is-offline .sc::after { content: "需要連線才能預訂"; font-size: 12p
 .reject-menu summary::-webkit-details-marker { display: none; }
 .reject-menu .menu { position: absolute; z-index: 10; top: 48px; left: 0; background: #fff; border: 1px solid #aaa;
   border-radius: 8px; padding: 6px; display: flex; flex-direction: column; gap: 4px; min-width: 120px; }
+
+/* ---------- 登入、搜尋、收藏 ---------- */
+.row-sec { flex-direction: row; align-items: center; justify-content: space-between; }
+.center-row { justify-content: center; }
+.sr-row { background: #fff; border: 1px solid #ddd; border-radius: 10px; padding: 8px; }
+.h .f.input.grow { min-height: 40px; }

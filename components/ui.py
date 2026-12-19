@@ -177,4 +177,17 @@ def order_blocked_reason(d: dict) -> str | None:
     return None
 
 
+def fav_button(store_id: str, favorites) -> html.Button:
+    """收藏店家按鈕：用文字加符號表示狀態，不只靠顏色。"""
+    on = store_id in (favorites or [])
+    return html.Button("♥ 已收藏" if on else "♡ 收藏店家", id={"type": "fav", "store": store_id}, n_clicks=0,
+                       className="b sm on-btn" if on else "b sm", **{"aria-pressed": "true" if on else "false"})
+
+
+def login_prompt(next_path: str, text: str = "登入後才能查看訂單"):
+    return html.Div([html.Div(text, className="m"),
+                     dcc.Link("登入或註冊", href=f"/login?next={quote(next_path)}", className="b a wide")],
+                    className="bd")
+
+
 SAFETY_NOTE = "資料為團隊依公開菜單標註，依標註結果過濾；嚴重過敏者請向店家再確認。"

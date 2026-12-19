@@ -129,7 +129,8 @@ def render(dish_id, prefs):
     else:
         cta = html.A("導航前往", href=ui.nav_url(d["address"]), target="_blank", rel="noopener", className="b a")
     return html.Div([
-        ui.header(html.B("餐點詳情"), html.Span(className="spacer"), left=ui.back_button()),
+        ui.header(html.B("餐點詳情"), ui.fav_button(d["store_id"], merged(prefs).get("favorites")),
+                  left=ui.back_button()),
         html.Div(body, className="bd"),
         html.Div(cta, className="cta"),
         html.Div(id="notify-msg"),

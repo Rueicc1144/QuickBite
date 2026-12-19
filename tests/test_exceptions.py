@@ -89,3 +89,38 @@ def test_gps_location():
     no_fix = resolve_location("loc_gps", None)
     assert no_fix["lat"] is None and no_fix["id"] == "loc_gps"
     assert resolve_location("loc_lingya")["id"] == "loc_lingya"
+
+
+def test_accept_timeout_auto_rejects_and_refunds(svc, clock):
+    from services.orders import ACCEPT_TIMEOUT_MIN, TIMEOUT_REASON
+    o = svc.pay(new_order(svc)["order_id"])
+    clock["now"] = T0 + timedelta(minutes=ACCEPT_TIMEOUT_MIN - 1)
+    assert svc.get(o["order_id"])["status"] == "placed"
+    clock["now"] = T0 + timedelta(minutes=ACCEPT_TIMEOUT_MIN + 1)
+    got = svc.get(o["order_id"])
+    assert got["status"] == "refunded" and got["reject_reason"] == TIMEOUT_REASON
+    assert "rejected" in svc.history(o["order_id"])
+
+
+def test_accepted_order_does_not_time_out(svc, clock):
+    o = svc.pay(new_order(svc)["order_id"])
+    svc.accept(o["order_id"])
+    clock["now"] = T0 + timedelta(hours=2)
+    assert svc.get(o["order_id"])["status"] == "accepted"
+
+
+def test_pickup_timeout_no_show_without_refund(svc, clock):
+    from services.orders import PICKUP_TIMEOUT_MIN
+    o = svc.pay(new_order(svc)["order_id"])
+    for step in (svc.accept, svc.mark_preparing, svc.mark_ready):
+        step(o["order_id"])
+    clock["now"] = T0 + timedelta(minutes=PICKUP_TIMEOUT_MIN + 1)
+    assert svc.get(o["order_id"])["status"] == "no_show"
+    with pytest.raises(OrderError):
+        svc.redeem("M01", o["pickup_code"])
+
+
+def test_unpaid_order_expires_on_read(svc, clock):
+    o = new_order(svc)
+    clock["now"] = T0 + timedelta(minutes=PAYMENT_HOLD_MIN + 1)
+    assert svc.list_for_user("u1")[0]["status"] == "expired"

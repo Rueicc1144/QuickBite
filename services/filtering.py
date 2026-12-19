@@ -48,6 +48,8 @@ class Prefs:
     radius_m: int = DEFAULT_RADIUS_M
     sort: str = "推薦"
     include_real: bool = False            # 是否列出真實店家（僅供參考）；預設只列示範資料
+    favorites: tuple[str, ...] = ()       # 收藏的店家
+    favorites_only: bool = False          # 只看收藏店家
 
     @classmethod
     def from_dict(cls, d: dict | None) -> "Prefs":
@@ -65,6 +67,8 @@ class Prefs:
             radius_m=int(d.get("radius_m", DEFAULT_RADIUS_M)),
             sort=d.get("sort", "推薦"),
             include_real=bool(d.get("include_real", False)),
+            favorites=tuple(d.get("favorites") or ()),
+            favorites_only=bool(d.get("favorites_only", False)),
         )
 
 
@@ -156,6 +160,8 @@ def list_dishes(prefs: Prefs, location: dict | None, df: pd.DataFrame | None = N
     if not prefs.include_real:
         # 以示範資料為主：真實資料缺營養、過敏原與座標，只在使用者開啟時當對照列出
         df = df[df["is_demo"]]
+    if prefs.favorites_only:
+        df = df[df["store_id"].isin(prefs.favorites)]
     if "suspended" in df.columns:
         # 平台暫停合作的店家：顧客端完全不顯示（也不算在「已隱藏」裡）
         df = df[~df["suspended"].fillna(False).astype(bool)]

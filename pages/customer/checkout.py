@@ -5,7 +5,7 @@ import dash
 from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
-from components.state import DEMO_USER_ID, ORDERS, merged
+from components.state import ORDERS, current_user_id, merged
 from services import catalog as cat
 from services.orders import PAY_FAIL_REASONS, SCENARIOS, OrderError, allergy_note_for, compute_amount
 
@@ -34,6 +34,8 @@ def layout(dish_id=None, **_):
         dcc.Store(id="co-qty", data=1),
         dcc.Location(id="co-redirect"),
         ui.header(html.B("確認訂單"), html.Span(className="spacer"), left=ui.back_button(f"/dish/{dish_id}")),
+        html.Div("目前是訪客：按「確認送出」時會先請你登入或註冊，已填的內容需重新確認。", className="banner")
+        if not current_user_id() else None,
         html.Div([
             html.Div([
                 html.B("用餐情境"),
@@ -144,10 +146,13 @@ def summary(q, scenario, taxid, inv, dish_id, prefs):
 def submit(n, dish_id, key, q, scenario, time_, party, address, pay, inv, taxid, ack, prefs, demo_pay):
     if not n:
         return no_update, no_update
+    uid = current_user_id()
+    if not uid:   # A05：訪客下單時要求登入，偏好會合併到帳號
+        return f"/login?next=/checkout/{dish_id}", None
     d = cat.get_dish(dish_id)
     try:
         order = ORDERS.create(
-            DEMO_USER_ID, d["store_id"], [{"dish_id": dish_id, "qty": q}], scenario,
+            uid, d["store_id"], [{"dish_id": dish_id, "qty": q}], scenario,
             user_allergens=merged(prefs)["allergens"], allergen_ack="ack" in (ack or []),
             idempotency_key=key,
             arrival_time=time_ if scenario == "商務內用" else None,

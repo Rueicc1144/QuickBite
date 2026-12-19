@@ -3,7 +3,7 @@ import dash
 from dash import Input, Output, callback, dcc, html
 
 from components import ui
-from components.state import DEMO_USER_ID, ORDERS
+from components.state import ORDERS, current_user_id
 from services import catalog as cat
 from services.orders import ACTIVE
 
@@ -36,7 +36,10 @@ def _card(o):
 
 @callback(Output("ol-body", "children"), Input("ol-poll", "n_intervals"))
 def render(_):
-    orders = ORDERS.list_for_user(DEMO_USER_ID)
+    uid = current_user_id()
+    if not uid:
+        return ui.login_prompt("/orders")
+    orders = ORDERS.list_for_user(uid)
     active = [o for o in orders if o["status"] in ACTIVE]
     past = [o for o in orders if o["status"] not in ACTIVE]
     if not orders:

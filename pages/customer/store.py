@@ -45,7 +45,7 @@ def render(store_id, prefs):
     loc, p = location_of(prefs), to_prefs(prefs)
     df = cat.dishes_with_store().query("store_id == @store_id")
     # 暫停接單時仍列出餐點供查看，按鈕改為「今日暫停接單」
-    r = list_dishes(replace(p, include_real=True), loc, df=df.assign(accepting=True))
+    r = list_dishes(replace(p, include_real=True, favorites_only=False), loc, df=df.assign(accepting=True))
     for d in r.items:
         d["accepting"] = bool(store["accepting"])
     walk = walking_minutes(haversine_m(loc["lat"], loc["lng"], store["lat"], store["lng"]))
@@ -62,7 +62,7 @@ def render(store_id, prefs):
     return html.Div([
         ui.header(html.B(store["name"], className="ellipsis"),
                   html.Span(ui.walk_text(walk), className="m"), left=ui.back_button(f"/map?store={store_id}")),
-        html.Div(tags, className="tags pad"),
+        html.Div([*tags, ui.fav_button(store_id, (prefs or {}).get("favorites"))], className="tags pad"),
         html.Div(note, className="m ok pad"),
         html.Div([
             *([_dish_row(d, store["is_partner"]) for d in r.items] or

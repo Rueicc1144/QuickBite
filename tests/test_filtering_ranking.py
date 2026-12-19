@@ -118,13 +118,19 @@ def test_non_partner_and_real_stores_listed_when_included():
     by_id = {d["dish_id"]: d for d in r.items}
     assert not by_id["MD08"]["is_partner"] and not by_id["MD09"]["is_partner"]
     real = [d for d in r.items if not d["is_demo"]]
-    assert real and all(d["walk_min"] is None for d in real)     # 真實店家尚無座標
+    assert real and all(d["walk_min"] is not None for d in real)  # 已補概略座標
+    assert all(not d["is_partner"] for d in real)                 # 真實店家仍不是合作店家
 
 
-def test_radius_excludes_far_demo_stores():
+def test_radius_excludes_far_stores():
     far = {"lat": 22.70, "lng": 120.30}
     r = list_dishes(Prefs(goal="不限", budget=9999, include_real=True), far)
-    assert r.items and not any(d["is_demo"] for d in r.items)
+    assert r.items == [] and r.reason == NO_NEARBY
+
+
+def test_all_stores_have_coordinates():
+    stores, _ = cat.catalog()
+    assert stores["lat"].notna().all() and stores["lng"].notna().all()
 
 
 def test_empty_reason_codes_and_suggestion_does_not_change_prefs():
@@ -166,3 +172,11 @@ def test_new_demo_scenarios():
         assert over_kcal not in loose
     assert "MD14" in strict                                  # 交叉接觸不參與排除
     assert "MD22" not in loose                               # 營養未標示，選目標時預設隱藏
+
+
+def test_favorites_only():
+    p = Prefs(goal="不限", budget=999, favorites=("M01",), favorites_only=True)
+    r = list_dishes(p, LOC)
+    assert r.items and all(d["store_id"] == "M01" for d in r.items)
+    assert list_dishes(Prefs(goal="不限", budget=999, favorites_only=True), LOC).items == []
+    assert len(list_dishes(Prefs(goal="不限", budget=999, favorites=("M01",)), LOC).items) > len(r.items)

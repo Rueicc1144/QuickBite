@@ -36,6 +36,7 @@ def _filter_sheet():
             ui.switch("f-strict", "過敏原嚴格模式", "開啟時，過敏原未確認的餐點不顯示", False),
             ui.switch("f-unlabeled", "顯示營養未標示的餐點",
                       "選了飲食目標時預設隱藏。開啟後會顯示「營養未標示」的餐點，請自行判斷", False),
+            ui.switch("f-favs", "只看收藏店家", "只顯示你在店家頁或餐點詳情收藏的店家", False),
             ui.switch("f-real", "顯示真實店家（僅供參考）",
                       "真實店家多半沒有營養與過敏原標示，也還不能線上預訂，只供對照", False),
         ], className="sec"),
@@ -68,7 +69,8 @@ def _loc_sheet():
 layout = html.Div([
     html.Div([
         html.Div([html.Div("目前位置", className="m"), html.B(id="h-loc")]),
-        html.Button("切換", id="open-loc", className="b", n_clicks=0),
+        html.Div([dcc.Link("搜尋", href="/search", className="b"),
+                  html.Button("切換", id="open-loc", className="b", n_clicks=0)], className="fl"),
     ], className="h"),
     html.Div(id="onboard-banner"),
     html.Div([
@@ -105,6 +107,15 @@ def _chip_texts(p: Prefs):
 
 
 def _empty_state(p: Prefs, loc: dict, reason: str):
+    if p.favorites_only:
+        return html.Div([
+            html.B("收藏的店家目前沒有符合條件的餐點", style={"fontSize": "18px"}),
+            html.Div("你開啟了「只看收藏店家」。", className="m"),
+            html.Button("顯示所有店家", id={"type": "relax", "what": "favs", "value": 0}, className="b a wide",
+                        n_clicks=0),
+            dcc.Link("管理我的收藏", href="/favorites", className="b wide"),
+            html.Div("我們不會自動修改你的設定", className="m"),
+        ], className="empty")
     msg = {
         NO_NEARBY: f"目前條件下，{loc['name']} {p.radius_m / 1000:g} 公里內沒有餐點",
         ALL_CLOSED: "附近的店家目前暫停接單，或餐點已售完",
@@ -238,7 +249,7 @@ def gps_state(prefs):
 @callback(
     Output("f-allergens", "value"), Output("f-budget", "value"), Output("f-budget-custom", "value"),
     Output("f-goal", "value"), Output("f-kcal", "value"), Output("f-strict", "value"),
-    Output("f-unlabeled", "value"), Output("f-real", "value"),
+    Output("f-unlabeled", "value"), Output("f-real", "value"), Output("f-favs", "value"),
     Input("chip-allergen", "n_clicks"), Input("chip-budget", "n_clicks"), Input("chip-goal", "n_clicks"),
     Input("f-reset", "n_clicks"),
     State("prefs", "data"),
@@ -250,19 +261,20 @@ def load_filter(_a, _b, _g, _reset, prefs):
     custom = None if budget != "custom" else m["budget"]
     return (m["allergens"], budget, custom, m["goal"], m["kcal_cap"],
             ["on"] if m["strict"] else [], ["on"] if m["show_unlabeled"] else [],
-            ["on"] if m["include_real"] else [])
+            ["on"] if m["include_real"] else [], ["on"] if m["favorites_only"] else [])
 
 
-def _draft(allergens, budget, custom, goal, kcal, strict, unlabeled, real):
+def _draft(allergens, budget, custom, goal, kcal, strict, unlabeled, real, favs):
     if budget == "custom":
         budget = int(custom) if custom else 200
     return {"allergens": allergens or [], "budget": int(budget), "goal": goal, "kcal_cap": int(kcal),
-            "strict": bool(strict), "show_unlabeled": bool(unlabeled), "include_real": bool(real)}
+            "strict": bool(strict), "show_unlabeled": bool(unlabeled), "include_real": bool(real),
+            "favorites_only": bool(favs)}
 
 
 FILTER_INPUTS = [Input("f-allergens", "value"), Input("f-budget", "value"), Input("f-budget-custom", "value"),
                  Input("f-goal", "value"), Input("f-kcal", "value"), Input("f-strict", "value"),
-                 Input("f-unlabeled", "value"), Input("f-real", "value")]
+                 Input("f-unlabeled", "value"), Input("f-real", "value"), Input("f-favs", "value")]
 
 
 @callback(Output("f-apply", "children"), Output("f-budget-custom", "className"),
@@ -321,4 +333,6 @@ def relax(clicks, prefs):
         return {**m, "budget": t["value"]}
     if t["what"] == "strict":
         return {**m, "strict": False}
+    if t["what"] == "favs":
+        return {**m, "favorites_only": False}
     return {**m, "show_unlabeled": True}

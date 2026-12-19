@@ -8,10 +8,10 @@ from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 from components import ui
 from dataclasses import replace
 
-from components.state import ADMIN, DEMO_USER_ID, ORDERS, location_of, to_prefs
+from components.state import ADMIN, ORDERS, current_user_id, location_of, to_prefs
 from services import catalog as cat
 from services.filtering import list_dishes
-from services.orders import CANCELLABLE, OrderError
+from services.orders import CANCELLABLE, PICKUP_TIMEOUT_MIN, OrderError
 from services.walking import haversine_m, walking_minutes
 
 dash.register_page(__name__, path_template="/order/<order_id>", title="快行食客｜訂單追蹤")
@@ -101,9 +101,15 @@ def _steps(status):
           Input("od-poll", "n_intervals"), Input("od-id", "data"),
           Input("od-msg", "children"), Input("fb-done", "children"), State("prefs", "data"))
 def render(_n, order_id, _msg, _fb, prefs):
+    uid = current_user_id()
+    if not uid:
+        return html.Div([ui.header(html.B("訂單追蹤"), left=ui.back_button("/orders")),
+                         ui.login_prompt(f"/order/{order_id}")]), True
     try:
         o = ORDERS.get(order_id)
     except OrderError:
+        o = None
+    if o is None or o["user_id"] != uid:   # 只看得到自己的訂單
         return html.Div([ui.header(html.B("訂單追蹤"), left=ui.back_button("/orders")),
                          html.Div("找不到這筆訂單。", className="bd m")]), True
     return _render(o, prefs), o["status"] in TERMINAL   # 訂單結束後停止輪詢，避免回饋表單被重畫
@@ -139,6 +145,11 @@ def _render(o, prefs):
         note = "款項已全額退回（模擬）。" if paid else "這筆訂單沒有完成付款，沒有扣款。"
         body.append(html.Div([html.B(title, className="title"), html.Div(note, className="m"),
                               dcc.Link("回首頁看其他餐點", href="/", className="b a wide")], className="sec"))
+    elif status == "no_show":
+        body.append(html.Div([html.B("未取餐", className="title"),
+                              html.Div(f"可取餐後超過 {PICKUP_TIMEOUT_MIN} 分鐘未到店取餐，訂單已結束，依規定不退款。"
+                                       "如有特殊狀況請聯絡店家。", className="m"),
+                              dcc.Link("回首頁", href="/", className="b a wide")], className="sec"))
     elif status == "pending_payment":
         body.append(html.Div([html.B("尚未完成付款"), html.Div("訂單尚未成立，沒有扣款。", className="m"),
                               dcc.Link("繼續付款", href=f"/pay/{order_id}", className="b a wide")], className="sec"))
@@ -158,6 +169,8 @@ def _render(o, prefs):
                                    "席位保留 15 分鐘，報取餐碼即可入座", className="m center"))
         if o["scenario"] == "送至客戶處":
             pickup.append(html.Div(f"送至客戶處：{o['address']}（外送軌跡不在示範範圍內）", className="m center"))
+        if status == "ready":
+            pickup.append(html.Div(f"請在可取餐後 {PICKUP_TIMEOUT_MIN} 分鐘內到店，逾時視為未取餐、不退款", className="m center"))
         body.append(html.Div(pickup, className="sec"))
     if o["allergy_note"]:
         body.append(html.Div(ui.tag(f"過敏提醒：已通知店家{o['allergy_note']}，取餐時請再向店員確認", "g"),
@@ -189,7 +202,7 @@ def do_cancel(n, order_id):
     if not n:
         return no_update
     try:
-        ORDERS.cancel(order_id, user_id=DEMO_USER_ID)
+        ORDERS.cancel(order_id, user_id=current_user_id() or "-")
     except OrderError as e:
         return html.Div(f"無法取消：{e.message}", className="alert toast")
     return html.Div("已取消訂單，款項全額退回（模擬）。", className="toast")
@@ -211,7 +224,7 @@ def submit_feedback(n, order_id, rating, ok, allergen, comment):
     if ok == "有誤或不確定" and not allergen:
         return html.Div("請選擇哪一項過敏原標註有疑問", className="alert"), no_update
     try:
-        ORDERS.submit_review(order_id, DEMO_USER_ID, int(rating), comment,
+        ORDERS.submit_review(order_id, current_user_id() or "-", int(rating), comment,
                              allergen_ok=None if ok is None else ok == "正確")
         if ok == "有誤或不確定":
             for item in ORDERS.get(order_id)["items"]:   # 送到平台的過敏原標註回報（A4）

@@ -49,6 +49,9 @@ TRANSITIONS = {
 REJECT_REASONS = ("餐點售完", "店家忙碌", "已打烊")
 PAY_FAIL_REASONS = ("餘額不足", "連線逾時", "銀行拒絕")
 PAYMENT_HOLD_MIN = 15          # 待付款保留分鐘數【假設】
+ACCEPT_TIMEOUT_MIN = 5         # 店家未接單自動拒單退款【假設】
+PICKUP_TIMEOUT_MIN = 30        # 可取餐後未取餐 → 未取餐（不退款）【假設】
+TIMEOUT_REASON = f"店家未在 {ACCEPT_TIMEOUT_MIN} 分鐘內接單"
 ACTIVE = ("pending_payment", "placed", "accepted", "preparing", "ready", "delivering")
 CANCELLABLE = ("placed", "accepted")
 
@@ -322,7 +325,32 @@ class OrderService:
             avg, n = c.execute("SELECT AVG(rating), COUNT(*) FROM reviews WHERE store_id=?", (store_id,)).fetchone()
         return (round(avg, 1) if avg is not None else None, n)
 
+    def sweep(self) -> int:
+        """套用逾時規則（system-design 4-7），回傳處理筆數。讀取訂單前呼叫，不需要背景排程。"""
+        now = self._now()
+        rules = (("pending_payment", PAYMENT_HOLD_MIN, ("expired",), None),
+                 ("placed", ACCEPT_TIMEOUT_MIN, ("rejected", "refunded"), TIMEOUT_REASON),
+                 ("ready", PICKUP_TIMEOUT_MIN, ("no_show",), None))
+        n = 0
+        with self._conn() as c:
+            for status, minutes, steps, reason in rules:
+                rows = c.execute(
+                    "SELECT o.order_id, MAX(h.at) AS since FROM orders o JOIN order_status_history h"
+                    " ON h.order_id = o.order_id AND h.to_status = o.status WHERE o.status=? GROUP BY o.order_id",
+                    (status,)).fetchall()
+                for r in rows:
+                    if (now - datetime.fromisoformat(r["since"])).total_seconds() <= minutes * 60:
+                        continue
+                    order = self._row(c, r["order_id"])
+                    for to in steps:
+                        self._move(c, order, to)
+                    if reason:
+                        c.execute("UPDATE orders SET reject_reason=? WHERE order_id=?", (reason, r["order_id"]))
+                    n += 1
+        return n
+
     def get(self, order_id: str) -> dict:
+        self.sweep()
         with self._conn() as c:
             return self._row(c, order_id)
 
@@ -333,6 +361,7 @@ class OrderService:
                 "SELECT to_status FROM order_status_history WHERE order_id=? ORDER BY rowid", (order_id,))]
 
     def list_for_user(self, user_id: str) -> list[dict]:
+        self.sweep()
         with self._conn() as c:
             ids = [r[0] for r in c.execute(
                 "SELECT order_id FROM orders WHERE user_id=? ORDER BY created_at DESC, order_id DESC", (user_id,))]
@@ -340,6 +369,7 @@ class OrderService:
 
     # ---------- 店家端 ----------
     def list_for_store(self, store_id: str, statuses=None) -> list[dict]:
+        self.sweep()
         with self._conn() as c:
             q = "SELECT order_id FROM orders WHERE store_id=?"
             args = [store_id]
@@ -371,6 +401,7 @@ class OrderService:
         """核銷取餐碼：驗證屬於該店、當日、狀態為可取餐、未被核銷。"""
         code = (code or "").strip().upper()
         today = self._now().date().isoformat()
+        self.sweep()
         with self._conn() as c:
             r = c.execute("SELECT order_id FROM orders WHERE store_id=? AND pickup_date=? AND pickup_code=?",
                           (store_id, today, code)).fetchone()
