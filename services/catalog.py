@@ -86,6 +86,7 @@ def set_overlay(overlay) -> None:
 def with_defaults(stores: pd.DataFrame, dishes: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
     stores, dishes = stores.copy(), dishes.copy()
     stores["accepting"] = True
+    stores["suspended"] = False   # 平台暫停合作
     stores["phone"] = ""
     dishes["available"] = True
     dishes["sold_out"] = False
@@ -119,7 +120,7 @@ def dishes_with_store(stores: pd.DataFrame | None = None, dishes: pd.DataFrame |
     if stores is None or dishes is None:
         stores, dishes = current()
     cols = ["store_id", "name", "district", "address", "lat", "lng", "rating",
-            "rating_source", "store_type", "is_partner", "source_url", "accepting"]
+            "rating_source", "store_type", "is_partner", "source_url", "accepting", "suspended"]
     s = stores[cols].rename(columns={"name": "store_name", "source_url": "store_source_url"}).reset_index(drop=True)
     merged = dishes.reset_index(drop=True).merge(s, on="store_id", how="left")
     return merged.set_index("dish_id", drop=False)

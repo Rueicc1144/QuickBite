@@ -54,7 +54,7 @@ app.layout = html.Div([
 )
 def _nav(path):
     path = path or "/"
-    if path.startswith("/merchant"):
+    if path.startswith(("/merchant", "/admin")):
         return ("wide", *[""] * len(NAV))
     section = "/orders" if path.startswith(("/orders", "/order/")) else \
         "/me" if path.startswith(("/me", "/settings")) else "/"

@@ -3,28 +3,47 @@ import dash
 import flask
 from dash import Input, Output, State, callback, dcc, html, no_update
 
-from components.state import MERCHANT
+from components.state import ADMIN, MERCHANT
 from services.merchant import APP_STEPS
 
 dash.register_page(__name__, path="/merchant/applied", title="快行食客｜申請進度")
 
 
 def _status(app):
-    step = app["step"]
+    status, step = app["status"], app["step"]
     rows = []
     for i, label in enumerate(APP_STEPS):
-        state = "✓ 完成" if i < step else ("進行中" if i == step else "等待中")
-        rows.append(html.Div([html.Span(label), html.Span(state, className="ok" if i < step else "tx")], className="r"))
-    note = app["note"] or "目前不需要補件。需要補件時會在這裡顯示，例：營業登記證明影像不清楚，請重新上傳。"
-    return [
-        html.Div("送出圖示", className="i hero-sm"),
-        html.B("申請已送出，審核中", style={"fontSize": "20px"}),
-        html.Div(f"申請編號 {app['app_id']}。預計 5 個工作天內以 Email 通知結果（示範版不會寄信）。", className="tx"),
-        html.Div([html.B("審核進度"), *rows], className="pn"),
-        html.Div([html.B("補件"), html.Div(note, className="tx"),
-                  html.Button("補上傳文件（示範版未開放）", className="b dis", disabled=True)], className="pn"),
-        html.Div([html.Button("修改申請資料（示範版未開放）", className="b dis", disabled=True)], className="fl"),
-    ]
+        if status == "rejected":
+            state = "—"
+        else:
+            state = "✓ 完成" if i < step or status == "approved" else ("進行中" if i == step else "等待中")
+        rows.append(html.Div([html.Span(label), html.Span(state, className="ok" if state.startswith("✓") else "tx")],
+                             className="r"))
+    title = {"reviewing": "申請已送出，審核中", "need_docs": "需要補件", "approved": "審核通過！",
+             "rejected": "申請未通過"}[status]
+    out = [html.Div("送出圖示", className="i hero-sm"), html.B(title, style={"fontSize": "20px"}),
+           html.Div(f"申請編號 {app['app_id']}。結果會以 Email 通知（示範版不會寄信，請在這裡查看）。", className="tx"),
+           html.Div([html.B("審核進度"), *rows], className="pn")]
+    if status == "approved":
+        t = ADMIN.activation_for(app["app_id"])
+        if t and not t["used"]:
+            out.append(html.Div([html.B("開通後台帳號"),
+                                 html.Div("用下面的連結設定密碼，就能登入店家後台（連結只能使用一次）。", className="tx"),
+                                 dcc.Link("前往開通", href=f"/merchant/activate/{t['token']}", className="b a")],
+                                className="pn"))
+        else:
+            out.append(html.Div([html.B("帳號已開通"), dcc.Link("登入店家後台", href="/merchant/login", className="b a")],
+                                className="pn"))
+    elif status == "rejected":
+        out.append(html.Div([html.B("退回原因"), html.Div(app["note"] or "—", className="tx")], className="pn warn-pn"))
+    else:
+        note = app["note"] if status == "need_docs" else \
+            "目前不需要補件。需要補件時會在這裡顯示，例：營業登記證明影像不清楚，請重新上傳。"
+        out.append(html.Div([html.B("補件"), html.Div(note, className="tx"),
+                             html.Button("補上傳文件（示範版未開放）", className="b dis", disabled=True)],
+                            className="pn warn-pn" if status == "need_docs" else "pn"))
+        out.append(html.Div([html.Button("修改申請資料（示範版未開放）", className="b dis", disabled=True)], className="fl"))
+    return out
 
 
 def layout(**_):

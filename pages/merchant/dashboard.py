@@ -75,4 +75,12 @@ def render(_n, days):
                                className="tx")]),
             dcc.Link("去補標註", href="/merchant/menu?tab=todo", className="b a"),
         ], className="pn row warn-pn")
+    reviews = MERCHANT.open_reviews(store_id)
+    if reviews:
+        dish_ids = sorted({r["dish_id"] for r in reviews})
+        alert = html.Div([alert, html.Div([
+            html.Div([html.B("平台請你複核過敏原標註"),
+                      html.Div(f"顧客回報 {len(dish_ids)} 道餐點的標註可能有誤，已先改為「未確認」並暫時隱藏", className="tx")]),
+            dcc.Link("去複核", href=f"/merchant/menu/{dish_ids[0]}", className="b a"),
+        ], className="pn row warn-pn")], className="stack")
     return kpis, chart, top, alert

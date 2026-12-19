@@ -182,6 +182,8 @@ class OrderService:
             raise OrderError("VALIDATION_FAILED", "店家不存在")
         if not store["is_partner"]:
             raise OrderError("ORDER_STORE_NOT_PARTNER", "這家店尚未開放線上預訂")
+        if store.get("suspended", False):
+            raise OrderError("ORDER_BRANCH_CLOSED", "這家店目前暫停合作")
         if not store.get("accepting", True):
             raise OrderError("ORDER_BRANCH_CLOSED", "店家今日暫停接單")
         if scenario not in SCENARIOS:

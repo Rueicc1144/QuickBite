@@ -1,17 +1,31 @@
-"""⑧ 餐點詳情（D04，合作店家）與 ㉓ 非合作店家餐點（D06）。"""
+"""⑧ 餐點詳情（D04，合作店家）與 ㉓ 非合作店家餐點（D06），含「回報資料有誤」（D08）。"""
 import dash
-from dash import Input, Output, callback, dcc, html
+from dash import Input, Output, State, callback, ctx, dcc, html, no_update
 
 from components import ui
-from components.state import location_of, to_prefs
+from components.state import ADMIN, location_of, to_prefs
+from services.orders import OrderError
 from services import catalog as cat
 from services.walking import haversine_m, walking_minutes
 
 dash.register_page(__name__, path_template="/dish/<dish_id>", title="快行食客｜餐點詳情")
 
 
+REPORT_OPTIONS = [{"label": label, "value": key} for key, label in cat.ALLERGENS] + \
+    [{"label": "共用設備／交叉接觸", "value": "cross_contact"}]
+
+
 def layout(dish_id=None, **_):
-    return html.Div([dcc.Store(id="dd-id", data=dish_id), html.Div(id="dd-body")])
+    report = ui.sheet("report-sheet", "回報資料有誤", [
+        html.Div("哪一項標註可能有誤？", className="m"),
+        dcc.Dropdown(id="rp-allergen", options=REPORT_OPTIONS, placeholder="選擇過敏原", searchable=False),
+        dcc.Textarea(id="rp-desc", placeholder="說明（選填，匿名送出，最多 300 字）", maxLength=300,
+                     className="f input area"),
+        html.Div(id="rp-result"),
+        html.Button("送出回報", id="rp-submit", className="b a", n_clicks=0),
+        html.Div("平台會優先處理；有疑慮時會先改為「未確認」並暫時隱藏，寧可少顯示也不誤導過敏的顧客。", className="m"),
+    ])
+    return html.Div([dcc.Store(id="dd-id", data=dish_id), html.Div(id="dd-body"), report])
 
 
 def _nutrition_box(d):
@@ -93,7 +107,8 @@ def render(dish_id, prefs):
         source = f"店家確認・{d['store_confirmed_on']}。依標註結果過濾；嚴重過敏者請向店家再確認。"
     else:
         source = f"{d['allergen_basis']}・團隊標註・{d['captured_on']}。{ui.SAFETY_NOTE}"
-    body.append(html.Div(f"標註來源：{source}",
+    body.append(html.Div([f"標註來源：{source}　",
+                          html.Button("回報資料有誤", id="open-report", className="linkish", n_clicks=0)],
                          className="m"))
 
     blocked = ui.order_blocked_reason(d)
@@ -108,3 +123,25 @@ def render(dish_id, prefs):
         html.Div(body, className="bd"),
         html.Div(cta, className="cta"),
     ])
+
+
+@callback(Output("report-sheet", "className"), Input("open-report", "n_clicks"),
+          Input("report-sheet-close", "n_clicks"), Input("report-sheet-backdrop", "n_clicks"),
+          prevent_initial_call=True)
+def toggle_report(*_):
+    if not ctx.triggered or not ctx.triggered[0]["value"]:
+        return no_update
+    return "sheet open" if ctx.triggered_id == "open-report" else "sheet"
+
+
+@callback(Output("rp-result", "children"), Input("rp-submit", "n_clicks"),
+          State("dd-id", "data"), State("rp-allergen", "value"), State("rp-desc", "value"),
+          prevent_initial_call=True)
+def submit_report(n, dish_id, allergen, desc):
+    if not n:
+        return no_update
+    try:
+        ADMIN.submit_report(dish_id, allergen, desc)
+    except OrderError as e:
+        return html.Div(e.message, className="alert")
+    return html.Div("✓ 已收到回報，謝謝你。平台處理後會更新標註。", className="toast")

@@ -68,6 +68,55 @@ CREATE TABLE IF NOT EXISTS merchant_applications (
     note TEXT NOT NULL DEFAULT '',
     created_at TEXT NOT NULL
 );
+-- 以下由平台管理端寫入（services/admin.py），在 apply() 中一併套用到目錄
+CREATE TABLE IF NOT EXISTS extra_stores (
+    store_id TEXT PRIMARY KEY,
+    data TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS store_status (
+    store_id TEXT PRIMARY KEY,
+    status TEXT NOT NULL,
+    reason TEXT NOT NULL DEFAULT '',
+    note TEXT NOT NULL DEFAULT '',
+    updated_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS merchant_accounts (
+    email TEXT PRIMARY KEY,
+    store_id TEXT NOT NULL,
+    manager_name TEXT NOT NULL,
+    hash TEXT NOT NULL,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS activation_tokens (
+    token TEXT PRIMARY KEY,
+    app_id TEXT NOT NULL,
+    email TEXT NOT NULL,
+    store_id TEXT NOT NULL,
+    manager_name TEXT NOT NULL,
+    used INTEGER NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL
+);
+CREATE TABLE IF NOT EXISTS allergen_reports (
+    report_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    dish_id TEXT NOT NULL,
+    store_id TEXT NOT NULL,
+    allergen TEXT NOT NULL,
+    labeled_state TEXT NOT NULL,
+    description TEXT NOT NULL DEFAULT '',
+    status TEXT NOT NULL,
+    resolution TEXT NOT NULL DEFAULT '',
+    created_at TEXT NOT NULL,
+    resolved_at TEXT
+);
+CREATE TABLE IF NOT EXISTS audit_logs (
+    log_id INTEGER PRIMARY KEY AUTOINCREMENT,
+    actor TEXT NOT NULL,
+    action TEXT NOT NULL,
+    target TEXT NOT NULL,
+    detail TEXT NOT NULL DEFAULT '',
+    at TEXT NOT NULL
+);
 """
 
 
@@ -92,6 +141,9 @@ class MerchantService:
         self._now = now
         with self._conn() as c:
             c.executescript(SCHEMA)
+            cols = {r[1] for r in c.execute("PRAGMA table_info(merchant_applications)")}
+            if "decided_at" not in cols:  # 舊資料庫補欄位
+                c.execute("ALTER TABLE merchant_applications ADD COLUMN decided_at TEXT")
 
     def _conn(self):
         conn = self._mem or sqlite3.connect(self.db_path)
@@ -110,6 +162,25 @@ class MerchantService:
         with self._conn() as c:
             overrides = [dict(r) for r in c.execute("SELECT * FROM dish_overrides")]
             settings = {r["store_id"]: json.loads(r["data"]) for r in c.execute("SELECT * FROM store_settings")}
+            extra_stores = [json.loads(r["data"]) for r in c.execute("SELECT data FROM extra_stores")]
+            status = {r["store_id"]: dict(r) for r in c.execute("SELECT * FROM store_status")}
+        if extra_stores:  # 入駐審核通過後新增的店家
+            rows = []
+            for s in extra_stores:
+                row = {col: None for col in stores.columns}
+                row.update(s)
+                rows.append(row)
+            stores = pd.concat([stores, pd.DataFrame(rows).set_index("store_id", drop=False)])
+            for col in ("lat", "lng", "rating"):
+                stores[col] = pd.to_numeric(stores[col], errors="coerce")
+            stores["is_partner"] = stores["store_type"].str.strip() == cat.PARTNER
+            stores["is_demo"] = stores["is_demo"].astype(bool)
+            stores["accepting"] = stores["accepting"].fillna(True).astype(bool)
+            stores["suspended"] = stores["suspended"].fillna(False).astype(bool)
+            stores["phone"] = stores["phone"].fillna("")
+        for sid, st in status.items():  # 平台暫停合作
+            if sid in stores.index:
+                stores.loc[sid, "suspended"] = st["status"] == "suspended"
         for sid, s in settings.items():
             if sid in stores.index:
                 stores.loc[sid, "accepting"] = bool(s.get("accepting", True))
@@ -220,6 +291,23 @@ class MerchantService:
     def unknown_count(d: dict) -> int:
         return sum(d[f"allergen_{k}"] == cat.UNKNOWN for k in cat.ALLERGEN_KEYS)
 
+    # ---------- 帳號（審核通過後開通） ----------
+    def db_account(self, email: str) -> dict | None:
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM merchant_accounts WHERE email=?", ((email or "").strip().lower(),)).fetchone()
+        return dict(r) if r else None
+
+    def platform_status(self, store_id: str) -> dict | None:
+        with self._conn() as c:
+            r = c.execute("SELECT * FROM store_status WHERE store_id=?", (store_id,)).fetchone()
+        return dict(r) if r else None
+
+    def open_reviews(self, store_id: str) -> list[dict]:
+        """平台要求店家複核的標註回報。"""
+        with self._conn() as c:
+            return [dict(r) for r in c.execute(
+                "SELECT * FROM allergen_reports WHERE store_id=? AND status='store_review'", (store_id,))]
+
     # ---------- 店家設定（M7） ----------
     def get_settings(self, store_id: str) -> dict:
         with self._conn() as c:
@@ -261,7 +349,8 @@ class MerchantService:
         with self._conn() as c:
             n = c.execute("SELECT COUNT(*) FROM merchant_applications").fetchone()[0]
             app_id = f"AP-{n + 1:04d}"
-            c.execute("INSERT INTO merchant_applications VALUES (?,?,?,?,?,?,?)",
+            c.execute("INSERT INTO merchant_applications (app_id, email, data, status, step, note, created_at)"
+                      " VALUES (?,?,?,?,?,?,?)",
                       (app_id, form["email"].strip().lower(), json.dumps(form, ensure_ascii=False),
                        "reviewing", 1, "", self._ts()))
         return app_id

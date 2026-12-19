@@ -46,7 +46,7 @@ def layout(store=None, **_):
           Input("map-selected", "data"), Input("prefs", "data"))
 def render(selected, prefs):
     loc = location_of(prefs)
-    stores = cat.list_stores()
+    stores = [s for s in cat.list_stores() if not s.get("suspended")]   # 平台暫停合作的店家不顯示
     with_coords = [s for s in stores if ui.is_num(s["lat"]) and ui.is_num(s["lng"])]
     no_coords = [s for s in stores if s not in with_coords]
     pins = [_pin(s, s["store_id"] == selected) for s in with_coords]

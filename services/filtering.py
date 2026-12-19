@@ -156,6 +156,9 @@ def list_dishes(prefs: Prefs, location: dict | None, df: pd.DataFrame | None = N
     if not prefs.include_real:
         # 以示範資料為主：真實資料缺營養、過敏原與座標，只在使用者開啟時當對照列出
         df = df[df["is_demo"]]
+    if "suspended" in df.columns:
+        # 平台暫停合作的店家：顧客端完全不顯示（也不算在「已隱藏」裡）
+        df = df[~df["suspended"].fillna(False).astype(bool)]
     rows = annotate(df, location)
     kept, excluded = [], {}
     for d in rows:

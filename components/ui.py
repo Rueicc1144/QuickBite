@@ -166,6 +166,8 @@ def nav_url(address: str) -> str:
 
 def order_blocked_reason(d: dict) -> str | None:
     """合作店家餐點目前不能下單的原因（顯示在按鈕上）。"""
+    if d.get("suspended", False):
+        return "暫停合作中"
     if not d.get("accepting", True):
         return "今日暫停接單"
     if not d.get("available", True):

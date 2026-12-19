@@ -2,7 +2,8 @@
 import os
 
 from services import catalog as cat
-from services.auth import AuthService
+from services.admin import AdminService
+from services.auth import ADMINS_CSV, AuthService
 from services.filtering import DEFAULT_BUDGET, DEFAULT_KCAL_CAP, Prefs
 from services.locations import DEFAULT_LOCATION_ID, get_location
 from services.merchant import MerchantService
@@ -29,7 +30,9 @@ _DB = os.environ.get("QB_DB", DEFAULT_DB)
 ORDERS = OrderService(_DB)
 MERCHANT = MerchantService(_DB)
 cat.set_overlay(MERCHANT)   # 顧客端即時看到店家後台的修改
-AUTH = AuthService()
+ADMIN = AdminService(MERCHANT)
+AUTH = AuthService(extra_lookup=MERCHANT.db_account)       # 店家：示範帳號＋審核通過後開通的帳號
+ADMIN_AUTH = AuthService(ADMINS_CSV, role="admin")        # 平台管理員
 
 
 def merged(prefs: dict | None) -> dict:

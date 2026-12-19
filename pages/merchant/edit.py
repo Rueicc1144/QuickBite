@@ -4,7 +4,7 @@ from dash import Input, Output, State, callback, dcc, html, no_update
 
 from components import merchant_ui as mui
 from components import ui
-from components.state import MERCHANT
+from components.state import ADMIN, MERCHANT
 from services import catalog as cat
 from services.merchant import MerchantService
 from services.orders import OrderError
@@ -36,6 +36,13 @@ def layout(dish_id=None, **_):
                                ui.segmented(f"me-al-{key}", TRI, f[f"allergen_{key}"])], className="al-row")
                      for key, label in cat.ALLERGENS]
     versions = MERCHANT.versions(dish_id) if d else []
+    reviews = [r for r in MERCHANT.open_reviews(acc["store_id"]) if d and r["dish_id"] == dish_id]
+    review_note = None
+    if reviews:
+        labels = "、".join(sorted({"交叉接觸" if r["allergen"] == "cross_contact" else cat.ALLERGEN_LABEL[r["allergen"]]
+                                  for r in reviews}))
+        review_note = html.Div(f"⚠ 平台收到顧客回報，已把「{labels}」改為未確認。請向廚房確認後重新標註並儲存。",
+                               className="alert slim")
     tools = html.Div([dcc.Link("‹ 回餐點列表", href="/merchant/menu", className="b"),
                       dcc.Link("取消", href="/merchant/menu", className="b"),
                       html.Button("儲存", id="me-save", className="b a", n_clicks=0)], className="fl")
@@ -43,6 +50,7 @@ def layout(dish_id=None, **_):
         dcc.Store(id="me-id", data=None if is_new else dish_id),
         dcc.Location(id="me-go", refresh="callback-nav"),
         html.Div(id="me-msg"),
+        review_note,
         html.Div([
             html.Div([
                 html.B("基本資料"),
@@ -108,6 +116,7 @@ def save(n, dish_id, name, price, desc, available, soldout, protein, kcal, fat, 
               "cross_contact": cross, **{f"allergen_{k}": v for k, v in zip(cat.ALLERGEN_KEYS, als)}}
     try:
         new_id = MERCHANT.save_dish(store_id, dish_id, fields, confirmed=bool(confirm))
+        ADMIN.store_reviewed(store_id, new_id)   # 平台要求複核的回報，店家儲存後結案
     except OrderError as e:
         return html.Div(f"⚠ 無法儲存：{e.message}", className="alert slim"), no_update, no_update
     return (html.Div("✓ 已儲存，顧客端已更新。", className="toast slim"),
