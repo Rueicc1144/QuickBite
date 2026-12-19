@@ -334,3 +334,5 @@ body.is-offline .sc::after { content: "需要連線才能預訂"; font-size: 12p
 .sheet-handle .grip { width: 44px; height: 5px; border-radius: 3px; background: #bbb; }
 .sheet-handle:focus-visible { outline: 2px solid #A63F1F; outline-offset: -2px; }
 .map-wrap .leaflet-top.leaflet-left { top: 60px; }   /* 讓出左上角的「返回」按鈕 */
+.sort-desc { color: #2f5247; font-weight: 600; }
+.chip-link b { white-space: nowrap; }

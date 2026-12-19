@@ -74,20 +74,35 @@ def nutrition_line(d: dict) -> list:
     return [html.Span(f"蛋白質 {fmt_num(d['protein_g'], 'g')}"), html.Span(f"{fmt_num(d['kcal'])} kcal")]
 
 
-def store_chip(d: dict):
-    text = d["store_name"]
+def store_chip(d: dict, sort: str | None = None):
+    """店名標籤。依排序方式把排序依據放在最前面（評分 → 星等、步行時間 → 分鐘），讓切換排序時看得出差別。"""
     w = walk_text(d.get("walk_min"))
-    if w:
-        text += f"・{w}"
-    return dcc.Link(f"{text} ›", href=f"/map?store={d['store_id']}", className="c chip-link",
+    if sort == "評分":
+        parts = [html.B(rating_text(d.get("rating"))), f"・{d['store_name']}"] + ([f"・{w}"] if w else [])
+    elif sort == "步行時間":
+        parts = [html.B(w or "步行時間未知"), f"・{d['store_name']}"]
+    else:
+        parts = [d["store_name"]] + ([f"・{w}"] if w else [])
+    # 包成同一個 span：標籤是 flex 排版，分開的話每段文字會各自成一欄、換行時被拆開
+    return dcc.Link(html.Span([*parts, " ›"]), href=f"/map?store={d['store_id']}", className="c chip-link",
                     title="在地圖上查看這家店")
+
+
+SORT_DESC = {"價格": "依價格低到高", "步行時間": "依步行時間近到遠", "評分": "依店家評分高到低"}
+GOAL_SORT_DESC = {"減脂": "推薦：依蛋白質÷熱量高到低（合作店家優先）",
+                  "增肌": "推薦：依蛋白質高到低（合作店家優先）",
+                  "不限": "推薦：未設定飲食目標，依步行時間近到遠、再看星等（合作店家優先）"}
+
+
+def sort_description(sort: str, goal: str) -> str:
+    return GOAL_SORT_DESC.get(goal, GOAL_SORT_DESC["不限"]) if sort == "推薦" else SORT_DESC.get(sort, sort)
 
 
 def is_high_protein_low_kcal(d: dict) -> bool:
     return bool(d.get("has_nutrition")) and d["protein_g"] >= HIGH_PROTEIN_G and d["kcal"] <= LOW_KCAL
 
 
-def dish_card(d: dict, big: bool = False):
+def dish_card(d: dict, big: bool = False, sort: str | None = None):
     img_children = []
     if big and is_high_protein_low_kcal(d):
         img_children.append(tag("高蛋白・低熱量", "g d"))
@@ -101,7 +116,7 @@ def dish_card(d: dict, big: bool = False):
             html.Div(meta, className="m meta"),
         ], href=f"/dish/{d['dish_id']}", className="card-link"),
         html.Div(data_tags(d), className="tags") if data_tags(d) else None,
-        html.Div(store_chip(d)),
+        html.Div(store_chip(d, sort)),
     ], className="sc lead" if big else "sc")
 
 

@@ -180,3 +180,18 @@ def test_favorites_only():
     assert r.items and all(d["store_id"] == "M01" for d in r.items)
     assert list_dishes(Prefs(goal="不限", budget=999, favorites_only=True), LOC).items == []
     assert len(list_dishes(Prefs(goal="不限", budget=999, favorites=("M01",)), LOC).items) > len(r.items)
+
+
+def test_sorts_lead_with_different_stores():
+    # 示範資料：最近的店（D 店 M04，步行 7 分）不是評分最高的店（F 店 M06，★4.7）
+    first = {s: list_dishes(Prefs(**XIAOYE, sort=s), LOC).items[0]["store_id"]
+             for s in ("推薦", "價格", "步行時間", "評分")}
+    assert first["步行時間"] == "M04" and first["評分"] == "M06"
+    assert first["推薦"] not in (first["步行時間"], first["評分"])     # 減脂：依蛋白質÷熱量
+
+
+def test_sort_description():
+    from components.ui import sort_description
+    assert "步行時間" in sort_description("推薦", "不限")
+    assert "蛋白質÷熱量" in sort_description("推薦", "減脂")
+    assert sort_description("評分", "減脂") == "依店家評分高到低"

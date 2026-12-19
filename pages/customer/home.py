@@ -50,7 +50,8 @@ def _sort_sheet():
     return ui.sheet("sort-sheet", "排序", [
         dcc.RadioItems(id="s-sort", options=list(SORTS), value="推薦", className="list-radio",
                        labelClassName="f"),
-        html.Div("「推薦」依飲食目標排序；其他排序不受目標影響，但仍套用你的過敏原與預算條件。", className="m"),
+        html.Div("「推薦」依飲食目標排序：減脂依蛋白質÷熱量、增肌依蛋白質；未設定飲食目標時，推薦依步行時間與星等排序。"
+                 "推薦時合作店家優先。其他排序不受目標影響，但仍套用你的過敏原與預算條件。", className="m"),
     ])
 
 
@@ -168,7 +169,8 @@ def render(prefs):
         banner = html.Div([html.Span("還沒設定過敏原與預算？"),
                            dcc.Link("先完成設定 ›", href="/settings", className="b a")], className="banner")
     count = [f"{len(r.items)} 份餐點符合條件（依標註結果過濾）", html.Br(),
-             f"已隱藏 {r.hidden_unconfirmed} 份（過敏原或營養未確認）"]
+             f"已隱藏 {r.hidden_unconfirmed} 份（過敏原或營養未確認）", html.Br(),
+             html.Span(ui.sort_description(p.sort, p.goal), className="sort-desc")]
     if loc["lat"] is None:   # 選了「目前定位」但沒有取得位置
         goal_cls = "c on" if p.goal != "不限" else "c"
         return (loc["name"], chip_a, chip_b, chip_g, goal_cls, f"排序：{p.sort} ▽",
@@ -177,7 +179,8 @@ def render(prefs):
         body = _empty_state(p, loc, r.reason)
     else:
         first, rest = r.items[0], r.items[1:]
-        body = [ui.dish_card(first, big=True), html.Div([ui.dish_card(d) for d in rest], className="grid2"),
+        body = [ui.dish_card(first, big=True, sort=p.sort),
+                html.Div([ui.dish_card(d, sort=p.sort) for d in rest], className="grid2"),
                 html.Div(ui.SAFETY_NOTE, className="m")]
     goal_cls = "c on" if p.goal != "不限" else "c"
     return (loc["name"], chip_a, chip_b, chip_g, goal_cls, f"排序：{p.sort} ▽", count, body, banner)
