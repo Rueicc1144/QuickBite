@@ -109,7 +109,8 @@ services/               # 純 Python 服務層（不依賴 Dash，可直接測�
   orders.py             # 訂單、狀態機、逾時、評價
   pickup.py             # 取餐 QR（簽章 token）
   merchant.py / admin.py / auth.py / customers.py / locations.py
-assets/                 # CSS 與前端小腳本（離線提示、地圖面板拖拉）
+assets/                 # CSS、前端小腳本（離線提示、地圖面板拖拉）、dishes/ 示範餐點示意圖
+tools/                  # 產生示範餐點示意圖的腳本
 data/                   # 店家與餐點 CSV、示範帳號、CHECK_REPORT.md（資料來源與疑點）
 tests/                  # pytest
 docs/                   # 設計文件、wireframe 截圖與原始檔
@@ -121,6 +122,7 @@ docs/                   # 設計文件、wireframe 截圖與原始檔
 - 過敏原只有三種狀態：**不含／含有／未確認**。沒有依據就是「未確認」，不替店家猜測；營養沒標示就是「營養未標示」，不估算。
 - 真實店家的座標是用 OpenStreetMap 依地址查的**概略位置（只到路名層級）**，S06、S07、S10 等需要人工核對，詳見 `data/CHECK_REPORT.md`。
 - 地圖圖磚來自 OpenStreetMap，不需要 API 金鑰。
+- 示範餐點的圖片：把 AI 生圖產生的寫實照片存成 `assets/dishes/MDxx.jpg`（提示詞與檢查清單見 [docs/dish_image_prompts.md](docs/dish_image_prompts.md)），畫面會優先使用；還沒有照片的餐點顯示程式繪製的插畫（`venv\Scripts\python tools\make_dish_images.py` 重新產生）。兩者畫面角落都標「示意圖」，且**圖上的食材必須跟過敏原標註一致**。真實店家的餐點沒有店家授權的照片，維持灰色佔位框。
 
 ## 示範版的限制
 

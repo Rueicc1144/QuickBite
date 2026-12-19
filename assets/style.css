@@ -336,3 +336,16 @@ body.is-offline .sc::after { content: "需要連線才能預訂"; font-size: 12p
 .map-wrap .leaflet-top.leaflet-left { top: 60px; }   /* 讓出左上角的「返回」按鈕 */
 .sort-desc { color: #2f5247; font-weight: 600; }
 .chip-link b { white-space: nowrap; }
+
+/* ---------- 餐點示意圖 ---------- */
+.i.has-img { overflow: hidden; padding: 0; background: #eee; }
+.i .dish-img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.i.thumb .dish-img, .i.alt-img .dish-img { object-fit: cover; }   /* 正方形縮圖：裁到餐點中央即可 */
+.i .img-note { position: absolute; right: 6px; bottom: 6px; font-size: 10px; color: #555;
+  background: rgba(255, 255, 255, .85); border-radius: 4px; padding: 0 4px; line-height: 16px; }
+.i.thumb .img-note, .i.alt-img .img-note { display: none; }   /* 縮圖太小，不放標示（詳情頁與卡片都有） */
+.i .d { z-index: 1; }
+.stack.tight-stack { gap: 4px; }
+.i.thumb { width: 64px; height: 64px; flex: none; }
+.sr-row { align-items: flex-start; }
+.i .dish-img.photo { object-fit: cover; }   /* 寫實照片：填滿卡片，裁掉多餘的桌面 */

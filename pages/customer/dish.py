@@ -85,7 +85,7 @@ def render(dish_id, prefs):
         tags.append(ui.tag("示範資料", "demo"))
 
     body = [
-        html.Div(html.Span("餐點圖片", className="ph"), className="i", style={"height": "180px"}),
+        ui.dish_image(d, 180),
         html.Div([html.B(d["name"], className="title"), html.B(ui.price(d["price_twd"]), className="title")],
                  className="r"),
         html.Div(tags, className="tags"),

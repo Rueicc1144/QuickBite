@@ -5,6 +5,7 @@
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from urllib.parse import quote
 
 from dash import dcc, html
@@ -102,15 +103,62 @@ def is_high_protein_low_kcal(d: dict) -> bool:
     return bool(d.get("has_nutrition")) and d["protein_g"] >= HIGH_PROTEIN_G and d["kcal"] <= LOW_KCAL
 
 
+DISH_IMG_DIR = Path(__file__).resolve().parent.parent / "assets" / "dishes"
+
+
+PHOTO_EXTS = (".jpg", ".jpeg", ".png", ".webp")
+
+
+def _illustration_bg() -> dict:
+    import json
+    try:
+        return json.loads((DISH_IMG_DIR / "index.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+
+
+ILLUSTRATION_BG = _illustration_bg()   # dish_id → 插畫背景色
+
+
+def dish_image_file(dish_id: str) -> tuple[str, bool] | None:
+    """(網址, 是否為照片)。同一道餐點有照片（docs/dish_image_prompts.md）就優先用照片，否則用插畫。
+    每次都檢查檔案，所以把照片放進 assets/dishes/ 後重新整理即可，不用重啟。"""
+    for ext in PHOTO_EXTS:
+        p = DISH_IMG_DIR / f"{dish_id}{ext}"
+        if p.exists():
+            return f"/assets/dishes/{dish_id}{ext}?v={int(p.stat().st_mtime)}", True
+    if (DISH_IMG_DIR / f"{dish_id}.svg").exists():
+        return f"/assets/dishes/{dish_id}.svg", False
+    return None
+
+
+def has_dish_image(dish_id: str) -> bool:
+    return dish_image_file(dish_id) is not None
+
+
+def dish_image(d: dict, height: int | None = None, cls: str = "", overlay=None):
+    """餐點圖片：示範餐點用程式繪製的示意插畫（tools/make_dish_images.py），角落標「示意圖」；
+    沒有圖的餐點（真實店家、店家後台新增）維持灰色佔位框，不使用店家未授權的照片。"""
+    style = {"height": f"{height}px"} if height else {}
+    kids = list(overlay or [])
+    found = dish_image_file(d["dish_id"])
+    if found:
+        src, is_photo = found
+        if not is_photo:   # 插畫完整顯示，外框補上同色背景
+            style = {**style, "background": ILLUSTRATION_BG.get(d["dish_id"], "#eee")}
+        kids.append(html.Img(src=src, alt=f"{d['name']}（示意圖）", className="dish-img photo" if is_photo else "dish-img"))
+        kids.append(html.Span("示意圖", className="img-note"))
+        return html.Div(kids, className=f"i has-img {cls}".strip(), style=style)
+    kids.append(html.Span("餐點圖片", className="ph"))
+    return html.Div(kids, className=f"i {cls}".strip(), style=style or None)
+
+
 def dish_card(d: dict, big: bool = False, sort: str | None = None):
-    img_children = []
-    if big and is_high_protein_low_kcal(d):
-        img_children.append(tag("高蛋白・低熱量", "g d"))
-    img_children.append(html.Span("餐點圖片", className="ph"))
+    overlay = [tag("高蛋白・低熱量", "g d")] if big and is_high_protein_low_kcal(d) else []
     meta = nutrition_line(d) + [badge(k, t) for k, t in d.get("badges", [])]
     return html.Div([
         dcc.Link([
-            html.Div(img_children, className="i", style={"height": "130px" if big else "72px"}),
+            dish_image(d, 130 if big else 72, overlay=overlay),
             html.Div([html.B(d["name"], className="name"), html.B(price(d["price_twd"]))],
                      className="r tight"),
             html.Div(meta, className="m meta"),

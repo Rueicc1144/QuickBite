@@ -29,7 +29,7 @@ def _dish_row(d, partner):
     else:
         action = dcc.Link("查看", href=f"/dish/{d['dish_id']}", className="b")
     return html.Div([
-        dcc.Link([html.Div(html.Span("餐點圖片", className="ph"), className="i", style={"height": "110px"}),
+        dcc.Link([ui.dish_image(d, 110),
                   html.B(d["name"]), html.Div(meta, className="m meta")],
                  href=f"/dish/{d['dish_id']}", className="card-link"),
         html.Div(ui.data_tags(d), className="tags"),

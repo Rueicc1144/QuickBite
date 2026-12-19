@@ -68,11 +68,13 @@ def render(q, prefs):
         else:
             meta += "・營養未標示"
         dish_rows.append(html.Div([
-            html.Div("圖", className="i thumb"),
-            dcc.Link([html.B(d["name"]), html.Div(meta, className="m"),
-                      html.Div([ui.badge(k, t) for k, t in d["badges"]] + ui.data_tags(d), className="tags")],
-                     href=f"/dish/{d['dish_id']}", className="grow"),
-            ui.store_chip(d),
+            dcc.Link(ui.dish_image(d, cls="thumb"), href=f"/dish/{d['dish_id']}"),
+            html.Div([
+                dcc.Link([html.B(d["name"]), html.Div(meta, className="m"),
+                          html.Div([ui.badge(k, t) for k, t in d["badges"]] + ui.data_tags(d), className="tags")],
+                         href=f"/dish/{d['dish_id']}", className="stack tight-stack"),
+                ui.store_chip(d),   # 店名標籤放在名稱下方，避免跟文字搶寬度
+            ], className="grow stack tight-stack"),
         ], className="alt-row sr-row"))
     store_rows = []
     for s in stores:

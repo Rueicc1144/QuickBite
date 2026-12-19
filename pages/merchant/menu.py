@@ -60,7 +60,7 @@ def render(tab, q, _msg):
         if d["sold_out"]:
             state.append(ui.tag("今日售完", "g"))
         body.append(html.Tr([
-            html.Td(html.Div("圖", className="i thumb")),
+            html.Td(ui.dish_image(d, cls="thumb")),
             html.Td([html.B(d["name"]), html.Div(state, className="tags")]),
             html.Td(ui.price(d["price_twd"])),
             html.Td(html.Button("上架中" if d["available"] else "已下架",

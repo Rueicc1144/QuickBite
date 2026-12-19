@@ -70,7 +70,7 @@ def _alternatives(o, prefs):
     if not picks:
         return None
     rows = [html.Div([
-        html.Div(html.Span("餐點圖片", className="ph"), className="i alt-img"),
+        ui.dish_image(d, cls="alt-img"),
         html.Div([html.B(d["name"]), html.Div(f"{ui.price(d['price_twd'])}・{sub}", className="m")], className="grow"),
         dcc.Link("訂這份", href=f"/checkout/{d['dish_id']}", className="b a") if d["store_id"] == o["store_id"]
         else dcc.Link("查看", href=f"/dish/{d['dish_id']}", className="b"),
