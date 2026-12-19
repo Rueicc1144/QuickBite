@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+.w{width:1280px;background:#f6f6f4;font:14px/1.4 'Noto Sans TC',system-ui,sans-serif;color:#222;display:flex}
+.sb{width:220px;background:#27303A;color:#fff;padding:16px;display:flex;flex-direction:column;gap:4px;flex:none}
+.sb .lg{font-size:18px;font-weight:700;padding:8px 12px 16px}.sb .lg span{display:block;font-size:12px;font-weight:400;color:#c8ced4}
+.sb a{display:flex;min-height:44px;align-items:center;padding:0 12px;border-radius:8px;color:#e1e5e9}
+.sb a.on{background:#fff;color:#27303A;font-weight:700}
+.mn{flex:1;display:flex;flex-direction:column;min-width:0}
+.tb{height:64px;padding:0 24px;background:#fff;border-bottom:1px solid #ccc;display:flex;align-items:center;justify-content:space-between;flex:none}
+.ct{padding:20px 24px;display:flex;flex-direction:column;gap:16px;flex:1}
+.kp{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.k{background:#fff;border:1px solid #aaa;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:2px}
+.k b{font-size:28px}
+.pn{background:#fff;border:1px solid #aaa;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.g2{display:grid;grid-template-columns:2fr 1fr;gap:16px}.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px}.g11{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.t{width:100%;border-collapse:collapse;background:#fff;border:1px solid #aaa}
+.t th{text-align:left;padding:10px 12px;background:#eee;font-size:12px;color:#555}
+.t td{padding:8px 12px;border-top:1px solid #ddd;height:56px}
+.bars{display:flex;align-items:flex-end;gap:12px;height:150px;border-bottom:1px solid #aaa}
+.bars div{flex:1;background:#DE6B48;border-radius:4px 4px 0 0}
+.bars.sg div{background:#6C9A8B}
+.lb{display:flex;gap:12px}.lb span{flex:1;text-align:center;font-size:12px;color:#555}
+.hb{display:flex;align-items:center;gap:8px}.hb i{display:block;height:16px;background:#6C9A8B;border-radius:3px}.hb span{width:150px;flex:none}
+.tx{font-size:12px;color:#555}
+.fl{display:flex;gap:8px;align-items:center}
+.ok2{color:#3F6358}

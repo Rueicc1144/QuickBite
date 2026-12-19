@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>訂單追蹤</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><b>訂單追蹤</b><span class="g">商務內用</span></div>
+<div class="bd">
+<div class="sec"><div class="r"><b>訂單 [編號]</b><span class="m">[店名]</span></div>
+<div class="st4"><div>已送出</div><div class="on">前往取餐</div><div>已到店</div><div>完成</div></div>
+<div class="m">距離店家 [N] 公尺・步行約 [N] 分（依定位計算）</div></div>
+<div class="sec"><div class="m" style="text-align:center">取餐碼</div><div class="big">A27</div>
+<div class="i" style="width:112px;height:112px;margin:0 auto;border:1px solid #aaa">QR／條碼</div>
+<div class="m" style="text-align:center">到店出示取餐碼領取，不用現場點餐與結帳</div>
+<div class="m" style="text-align:center">商務內用：席位保留 15 分鐘，報取餐碼即可入座</div></div>
+<div class="sec"><span class="g">過敏提醒：已通知店家甲殼類過敏，取餐時請再向店員確認</span></div>
+<div style="display:flex;gap:8px"><button class="b" style="flex:1">聯絡店家</button><button class="b" style="flex:1">查看明細</button></div>
+<button class="b dis" disabled>取消訂單</button>
+</div><div class="v"><button>首頁</button><button class="on">訂單</button><button>我的設定</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

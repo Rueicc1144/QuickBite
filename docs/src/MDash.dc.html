@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MDash</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:800px"><div class="sb"><div class="lg">快行食客<span>店家後台</span></div><a class="on">總覽</a><a>訂單管理</a><a>餐點管理</a><a>統計分析</a><a>店家設定</a><div style="flex:1"></div><a>說明與客服</a></div><div class="mn"><div class="tb"><b style="font-size:18px">今日總覽</b><div class="fl"><div class="fl"><span class="tx">接單中</span><div class="sw"></div></div><span class="tx">[店名]・[店長姓名]</span><button class="b">登出</button></div></div><div class="ct">
+<div class="kp"><div class="k"><span class="tx">今日訂單</span><b>[N]</b><span class="tx">較昨日 [±N]</span></div><div class="k"><span class="tx">今日營業額</span><b>NT$[N]</b><span class="tx">較昨日 [±N%]</span></div><div class="k"><span class="tx">平均客單</span><b>NT$[N]</b><span class="tx">&nbsp;</span></div><div class="k" style="border-color:#A63F1F"><span class="tx">待處理訂單</span><b style="color:#A63F1F">[N]</b><button class="b a" style="margin-top:4px">前往處理</button></div></div>
+<div class="g2"><div class="pn"><div class="r"><b>近 7 日訂單數</b><div class="fl"><span class="c on">7 日</span><span class="c">30 日</span></div></div>
+<div class="bars"><div style="height:60%"></div><div style="height:75%"></div><div style="height:50%"></div><div style="height:90%"></div><div style="height:100%"></div><div style="height:40%"></div><div style="height:65%"></div></div><div class="lb"><span>[日期]</span><span>[日期]</span><span>[日期]</span><span>[日期]</span><span>[日期]</span><span>[日期]</span><span>[日期]</span></div><div class="tx">圖形為示意，非真實數據</div></div>
+<div class="pn"><b>熱銷餐點 Top 5（本週）</b><div class="hb"><span>[餐點名稱]</span><i style="width:140px"></i><b>[N]</b></div><div class="hb"><span>[餐點名稱]</span><i style="width:110px"></i><b>[N]</b></div><div class="hb"><span>[餐點名稱]</span><i style="width:90px"></i><b>[N]</b></div><div class="hb"><span>[餐點名稱]</span><i style="width:60px"></i><b>[N]</b></div><div class="hb"><span>[餐點名稱]</span><i style="width:40px"></i><b>[N]</b></div></div></div>
+<div class="pn" style="background:#fbe9e3;border-color:#A63F1F"><div class="r"><div><b>補齊過敏原標註，讓更多客人看見你的餐點</b><div class="tx">你有 [N] 項餐點含「未確認」過敏原，對設定了過敏原的客人預設不顯示</div></div><button class="b a">去補標註</button></div></div>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

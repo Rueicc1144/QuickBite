@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>首頁空狀態</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><div><div class="m">目前位置</div><b>新興區（調解會附近）</b></div><div style="display:flex;gap:8px"><button class="b">搜尋</button><button class="b">切換</button></div></div><div style="display:flex;gap:8px;padding:10px 16px;overflow:hidden"><span class="c">排除：甲殼類 ▽</span><span class="c">預算 ≤200 ▽</span><span class="c on">目標：減脂 ▽</span></div>
+<div class="bd" style="align-items:center;text-align:center;justify-content:center">
+<div class="i" style="width:120px;height:120px">插圖</div>
+<b style="font-size:18px">沒有符合條件的餐點</b>
+<div class="m">目前條件下，新興區 1.5 公里內沒有餐點</div>
+<div class="sec" style="width:100%;text-align:left"><div class="r"><span>預算 200 元內</span><span class="m">[N] 份</span></div><div class="r"><span>已排除甲殼類並隱藏未確認（過敏原／營養）</span><span class="m">[M] 份</span></div></div>
+<button class="b a" style="width:100%">放寬預算到 NT$250（多出 [K] 份）</button>
+<button class="b" style="width:100%">切換地點</button>
+<div class="m">我們不會自動修改你的設定</div>
+</div>
+<div class="v"><button class="on">首頁</button><button>訂單</button><button>我的設定</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

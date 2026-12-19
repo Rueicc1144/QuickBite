@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MStats</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:900px"><div class="sb"><div class="lg">快行食客<span>店家後台</span></div><a>總覽</a><a>訂單管理</a><a>餐點管理</a><a class="on">統計分析</a><a>店家設定</a><div style="flex:1"></div><a>說明與客服</a></div><div class="mn"><div class="tb"><b style="font-size:18px">統計分析</b><div class="fl"><div class="fl"><span class="tx">接單中</span><div class="sw"></div></div><span class="tx">[店名]・[店長姓名]</span><button class="b">登出</button></div></div><div class="ct"><div class="fl"><span class="c on">近 30 日</span><span class="c">近 7 日</span><span class="c">自訂區間 ▽</span><div style="flex:1"></div><button class="b">匯出 CSV</button></div>
+<div class="kp"><div class="k"><span class="tx">訂單數</span><b>[N]</b></div><div class="k"><span class="tx">營業額</span><b>NT$[N]</b></div><div class="k"><span class="tx">回購率</span><b>[N]%</b><span class="tx">30 日內再訂的顧客比例</span></div><div class="k"><span class="tx">店家評價</span><b>★ [4.x]</b><span class="tx">[N] 則</span></div></div>
+<div class="g11"><div class="pn"><b>訂單時段分布</b><div class="bars sg"><div style="height:20%"></div><div style="height:70%"></div><div style="height:100%"></div><div style="height:55%"></div><div style="height:15%"></div></div><div class="lb"><span>11:00</span><span>12:00</span><span>12:30</span><span>13:00</span><span>13:30</span></div><div class="tx">備餐人力可依尖峰時段安排（示意）</div></div>
+<div class="pn"><b>用餐方式占比</b><div class="hb"><span>個人外帶</span><i style="width:200px"></i><b>[N]%</b></div><div class="hb"><span>商務內用</span><i style="width:120px"></i><b>[N]%</b></div><div class="hb"><span>送至客戶處</span><i style="width:60px"></i><b>[N]%</b></div></div></div>
+<div class="g11"><div class="pn"><b>餐點銷售排行</b><div class="hb"><span>[餐點名稱]</span><i style="width:220px"></i><b>[N]</b></div><div class="hb"><span>[餐點名稱]</span><i style="width:160px"></i><b>[N]</b></div><div class="hb"><span>[餐點名稱]</span><i style="width:100px"></i><b>[N]</b></div></div>
+<div class="pn"><b>客人需求洞察</b><div class="r"><span>設定「甲殼類」過敏的客人看過你的店</span><b>[N] 人次</b></div><div class="r"><span>因「過敏原未確認」而被隱藏的餐點瀏覽</span><b>[N] 次</b></div><div class="r"><span>搜尋高蛋白的客人比例</span><b>[N]%</b></div><button class="b a">補齊標註，增加曝光</button></div></div>
+<div class="tx">統計皆為匯總數字，不顯示個別顧客的姓名或聯絡方式；樣本少於 [N] 筆時不顯示細項，避免辨識個人</div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

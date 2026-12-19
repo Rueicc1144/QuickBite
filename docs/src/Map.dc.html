@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>地圖</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div style="flex:1;position:relative;background:#e8ebe6;background-image:linear-gradient(#cfd4cf 3px,transparent 3px),linear-gradient(90deg,#cfd4cf 3px,transparent 3px);background-size:100% 170px,140px 100%;background-position:0 90px,60px 0">
+<button class="b" style="position:absolute;left:12px;top:12px">‹ 返回</button>
+<div class="pin" style="left:240px;top:90px">★ [4.x]</div><div class="pin" style="left:40px;top:240px">★ [4.x]</div><div class="pin" style="left:300px;top:300px">★ [4.x]</div><div class="pin" style="left:130px;top:470px">★ [4.x]</div><div class="pin" style="left:260px;top:520px;background:#A63F1F">★ [4.x]</div>
+<div style="position:absolute;left:182px;top:350px;width:22px;height:22px;border-radius:50%;background:#3F6358;border:3px solid #fff"></div><div class="m" style="position:absolute;left:170px;top:376px">你在這裡</div>
+<div style="position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:16px 16px 0 0;padding:16px;border-top:1px solid #aaa;display:flex;flex-direction:column;gap:8px"><div class="r"><b>[店名]</b><span class="m">★ [4.x]・步行 2 分</span></div><div class="m">符合你條件的餐點 [N] 份・從首頁點店名進入</div><button class="b a">查看店家菜單</button></div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

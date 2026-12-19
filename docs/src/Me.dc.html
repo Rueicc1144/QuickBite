@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>我的設定</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:1060px;position:relative">
+<div class="h"><b>我的設定</b><span></span></div>
+<div class="bd">
+<div class="sec"><div class="r"><div><b style="font-size:16px">小葉</b><div class="m">[email]</div></div><button class="b">編輯</button></div></div>
+<div class="sec"><b>我的飲食</b>
+<div class="f" style="color:#222"><span>過敏原</span><span>甲殼類 ›</span></div>
+<div class="f" style="color:#222"><span>午餐預算</span><span>200 元 ›</span></div>
+<div class="f" style="color:#222"><span>飲食目標</span><span>減脂 ›</span></div></div>
+<div class="sec"><b>我的收藏</b><div class="f" style="color:#222"><span>收藏店家</span><span>[N] 家 ›</span></div></div>
+<div class="sec"><b>常用地點</b>
+<div class="f" style="color:#222"><span>管理常用外勤地點</span><span>3 個 ›</span></div></div>
+<div class="sec"><b>通知與付款</b>
+<div class="f" style="color:#222"><span>訂單狀態通知</span><div class="sw"></div></div>
+<div class="f" style="color:#222"><span>付款方式、發票預設</span><span>›</span></div></div>
+<div class="sec"><b>關於資料</b>
+<div class="f" style="color:#222"><span>餐點與過敏原資料如何標註？</span><span>›</span></div>
+<div class="f" style="color:#222"><span>隱私權與服務條款</span><span>›</span></div></div>
+<button class="b">登出</button>
+<div class="m" style="text-align:center"><u>刪除帳號與資料</u></div>
+</div><div style="flex:1"></div><div class="v"><button>首頁</button><button>訂單</button><button class="on">我的設定</button></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1060}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

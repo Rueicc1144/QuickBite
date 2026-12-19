@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>訂單</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><b>訂單</b><span></span></div>
+<div class="bd">
+<div class="s"><button class="on">進行中 (1)</button><button>歷史訂單</button></div>
+<div class="sec" style="border-color:#A63F1F"><div class="r"><b>[店名]</b><span class="g">前往取餐</span></div>
+<div class="m">舒肥嫩雞胸紫米餐盒 ×1・NT$180</div><div class="r"><span class="m">取餐碼 A27・步行約 [N] 分</span><button class="b a">查看進度</button></div></div>
+<div class="m" style="margin-top:8px">昨天</div>
+<div class="sec"><div class="r"><b>[店名]</b><span class="m">已完成</span></div><div class="m">精燉牛腱藜麥便當 ×1・NT$195</div><div class="r"><span class="m">12/18 12:10</span><button class="b">再訂一次</button></div></div>
+<div class="sec"><div class="r"><b>[店名]</b><span class="m">已取消</span></div><div class="m">低脂雞腿排便當 ×2・NT$300</div></div>
+<div class="m" style="text-align:center">沒有更多訂單了</div>
+</div><div style="flex:1"></div><div class="v"><button>首頁</button><button class="on">訂單</button><button>我的設定</button></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

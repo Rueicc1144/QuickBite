@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>取消訂單確認</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><b>訂單追蹤</b><span class="g">個人外帶</span></div>
+<div style="flex:1;background:rgba(39,48,58,.55);display:flex;align-items:center;justify-content:center;padding:24px">
+<div style="background:#fff;border-radius:16px;padding:20px;display:flex;flex-direction:column;gap:12px;width:100%">
+<b style="font-size:18px">取消這筆訂單？</b>
+<div>[店名]・舒肥嫩雞胸紫米餐盒 ×1・NT$180</div>
+<div class="m">取消後會通知店家。已付款項將於 [N] 個工作天內退回原付款方式。</div>
+<button class="b a">確認取消</button><button class="b">保留訂單</button></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

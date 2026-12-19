@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>店家菜單頁</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><button class="b">‹ 返回</button><b>[品牌名稱]</b><span class="c d" style="left: 96px; top: 13px; position: absolute">步行 2 分</span></div>
+<div style="display:flex;gap:8px;padding:10px 16px"><span class="c">品項 ▽</span><span class="c on">高蛋白 ✓</span><span class="c">價格 ↓</span></div>
+<div class="m ok" style="padding:0 16px">已依你的設定排除甲殼類，未確認的餐點不顯示。<u>資料如何標註？</u></div>
+<div class="bd">
+<div class="sc"><div class="i" style="height:110px">餐點圖片</div><b>舒肥嫩雞胸紫米餐盒</b><div class="m">蛋白質 42g　脂肪 [x]g　[kcal]　<span class="ok">✓ 不含甲殼類</span></div><div class="r"><button class="b a">訂這份</button><b style="font-size:18px">NT$180</b></div></div>
+<div class="sc"><div class="i" style="height:110px">餐點圖片</div><b>精燉牛腱藜麥便當</b><div class="m">蛋白質 35g　脂肪 [x]g　[kcal]　<span class="ok">✓ 不含甲殼類</span></div><div class="r"><button class="b a">訂這份</button><b style="font-size:18px">NT$195</b></div></div>
+<div class="m">標註來源：[來源]・[日期]。資料為團隊依菜單標註，嚴重過敏者請向店家再確認</div>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

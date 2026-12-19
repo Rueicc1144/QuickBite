@@ -53,6 +53,8 @@
 
 **預算。** 預設 NT$200，可在篩選面板調整。
 
+**用餐情境（保留三種）：** 個人外帶、商務內用（需到店時間與人數）、送至客戶處（需地址）。確認訂單頁可切換；demo 以個人外帶為主，外送軌跡不做。
+
 **步行時間** = haversine 直線距離 × 1.25 ÷ 80（公尺／分鐘），無條件進位到整分鐘。
 
 ## 5. 資料
@@ -67,7 +69,7 @@
 | `demo_dishes.csv` | 虛構示範餐點（多 `is_demo` 欄） |
 | `CHECK_REPORT.md` | 資料抄錄的來源與疑點紀錄 |
 
-欄位：
+欄位（營養四欄為熱量、蛋白質、脂肪、碳水；過敏原固定 8 項，wireframe 已與此一致）：
 - `stores`：`store_id, name, district, address, lat, lng, rating, rating_source, store_type, source_url, source_note, captured_on`
 - `dishes`：`dish_id, store_id, name, price_twd, kcal, protein_g, carb_g, fat_g, allergen_crustacean, allergen_fish, allergen_egg, allergen_nuts, allergen_gluten, allergen_milk, allergen_soy, allergen_sesame, cross_contact, allergen_basis, nutrition_source, price_source_url, price_note, captured_on`
 
@@ -98,7 +100,7 @@ Claude Design 畫布共 37 個畫面：顧客端 24、店家端 9、管理員端
 - 店家端：`MLogin`、`MDash`、`MOrders`、`MMenu`、`MEdit` 等
 - 管理員端：店家入駐審核相關頁面
 
-畫面截圖與設計說明放在 `docs/`。實作時以 wireframe 為準，不要自行重新設計版面。
+畫面截圖與設計說明放在 `docs/`；系統需求、資料表與服務層介面見 `docs/system-design.md`（v2.0，2026-12-19 重寫，是現行版本）。實作時以 wireframe 為準，不要自行重新設計版面。
 
 ## 8. 設計原則（要遵守）
 

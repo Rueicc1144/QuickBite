@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>AReview</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:800px"><div class="sb"><div class="lg">快行食客<span>平台管理後台</span></div><a class="on">入駐審核</a><a>合作店家</a><a>標註回報</a><div style="flex:1"></div><a>操作紀錄</a></div><div class="mn"><div class="tb"><b style="font-size:18px">入駐審核</b><div class="fl"><span class="tx">[管理員姓名]・審核員</span><button class="b">登出</button></div></div><div class="ct"><div class="kp"><div class="k"><span class="tx">待審核</span><b>[N]</b></div><div class="k"><span class="tx">待補件</span><b>[N]</b></div><div class="k"><span class="tx">本月已通過</span><b>[N]</b></div><div class="k"><span class="tx">平均審核時間</span><b>[N] 天</b></div></div><div class="fl"><div class="s" style="width:520px"><button class="on">待審核 (5)</button><button>待補件 (2)</button><button>已通過</button><button>已退回</button></div><div style="flex:1"></div><div class="f" style="width:240px"><span>搜尋店名或統編</span></div></div><table class="t"><tr><th>申請編號</th><th>店名</th><th>類型</th><th>申請日</th><th>狀態</th><th></th></tr><tr><td>AP-[####]</td><td><b>[店名]</b></td><td>健康餐</td><td>[日期]</td><td><span class="g">待審核</span></td><td><button class="b a">開始審核</button></td></tr><tr><td>AP-[####]</td><td><b>[店名]</b></td><td>健康餐</td><td>[日期]</td><td><span class="g">待審核</span></td><td><button class="b a">開始審核</button></td></tr><tr><td>AP-[####]</td><td><b>[店名]</b></td><td>便當</td><td>[日期]</td><td><span class="g">待審核</span></td><td><button class="b a">開始審核</button></td></tr><tr><td>AP-[####]</td><td><b>[店名]</b></td><td>健康餐</td><td>[日期]</td><td><span class="g">待補件</span></td><td><button class="b">查看</button></td></tr></table><div class="tx">先申請先審；超過 [N] 個工作天未處理會標紅提醒</div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

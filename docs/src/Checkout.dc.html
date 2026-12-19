@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>確認訂單</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:1030px;position:relative">
+<div class="h"><button class="b">‹ 返回</button><b>確認訂單</b><span style="width:84px"></span></div>
+<div class="bd" style="width: 390px; height: 1040px">
+<div class="sec"><b>用餐情境</b><div class="s"><button>個人外帶</button><button class="on">商務內用</button><button>送至客戶處</button></div>
+<div class="f"><span>到店時間</span><span>[12:15]</span></div><div class="f"><span>人數</span><span>[2]</span></div>
+<div class="m">提前下單：請在預計到店前送出，到店出示取餐碼領取。選「送至客戶處」時，改填送餐地址與時間</div></div>
+<div class="sec"><div class="r"><b>舒肥嫩雞胸紫米餐盒</b><span class="m">單價 NT$180</span></div><div class="r"><span>份數</span><div style="display:flex;align-items:center;gap:4px"><button class="b" style="width:44px;padding:0" aria-label="減少一份">−</button><b style="min-width:36px;text-align:center;font-size:18px">2</b><button class="b" style="width:44px;padding:0" aria-label="增加一份">＋</button></div><b>NT$360</b></div><div><span class="g">過敏備註（自動帶入）：甲殼類過敏，已通知店家</span></div></div>
+<div class="sec"><b>支付方式</b><div class="r"><span>● Apple Pay</span></div><div class="r"><span>○ LINE Pay</span></div><div class="r"><span>○ 信用卡（末四碼 [####]）</span></div></div>
+<div class="sec"><b>發票</b><div class="s"><button>手機載具</button><button class="on">統編</button></div><div class="f"><span>統一編號</span><span>[8 碼]</span></div><div class="m">8 碼數字，送出前自動檢查</div></div>
+<div class="sec"><div class="r m"><span>小計</span><span>NT$360</span></div><div class="r m"><span>外送費</span><span>NT$0</span></div><div class="r"><b style="font-size:18px">應付</b><b style="font-size:18px">NT$360</b></div></div>
+</div>
+<div class="cta"><button class="b a">確認送出 NT$360</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":1030}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

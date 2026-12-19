@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MSettings</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:900px"><div class="sb"><div class="lg">快行食客<span>店家後台</span></div><a>總覽</a><a>訂單管理</a><a>餐點管理</a><a>統計分析</a><a class="on">店家設定</a><div style="flex:1"></div><a>說明與客服</a></div><div class="mn"><div class="tb"><b style="font-size:18px">店家設定</b><div class="fl"><div class="fl"><span class="tx">接單中</span><div class="sw"></div></div><span class="tx">[店名]・[店長姓名]</span><button class="b">登出</button></div></div><div class="ct"><div class="g11" style="align-items:start"><div style="display:flex;flex-direction:column;gap:16px"><div class="pn"><b>店家資料</b><div class="f"><span>店名</span><span>[店名]</span></div><div class="f"><span>地址</span><span>[地址]</span></div><div class="fl"><div class="i" style="flex:1;height:120px">地圖定位（拖曳大頭針校正）</div></div><div class="f"><span>聯絡電話</span><span>[電話]</span></div></div>
+<div class="pn"><b>營業時間</b><div class="r"><span>週一至週五</span><span>[11:00]–[14:00]</span></div><div class="r"><span>週六</span><span>[11:00]–[14:00]</span></div><div class="r"><span>週日</span><span class="tx">公休</span></div><div class="tx">營業時間外，顧客端不顯示「訂這份」</div></div></div>
+<div style="display:flex;flex-direction:column;gap:16px"><div class="pn"><b>接單設定</b><div class="r"><div>暫停接單<div class="tx">開啟後顧客端顯示「今日暫停接單」</div></div><div class="sw" style="background:#bbb"></div></div><div class="r"><div>商務內用席位保留<div class="tx">到店後保留席位的分鐘數</div></div><span class="f" style="min-width:90px">[15] 分</span></div><div class="r"><div>每個時段最多接單數</div><span class="f" style="min-width:90px">[N] 單</span></div></div>
+<div class="pn"><b>帳號與通知</b><div class="r"><span>員工帳號</span><button class="b">管理 [N] 人</button></div><div class="r"><span>新訂單通知（聲音＋推播）</span><div class="sw"></div></div><div class="r"><span>每週統計報表 Email</span><div class="sw"></div></div></div>
+<div class="pn"><b>合作與資料</b><div class="r"><span>資料使用與合作條款</span><span>›</span></div><div class="r"><span>退出合作</span><button class="b">申請</button></div></div></div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

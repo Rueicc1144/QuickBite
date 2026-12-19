@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>首次設定</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:900px;position:relative">
+<div class="h"><b>我的設定</b><span class="m">只需 3 項即可開始</span></div>
+<div class="bd">
+<div class="sec"><b>過敏原（優先排除）</b>
+<div style="display:flex;flex-wrap:wrap;gap:8px"><span class="c on">甲殼類 ✓</span><span class="c">魚</span><span class="c">蛋</span><span class="c">堅果</span><span class="c">麩質</span><span class="c">乳製品</span><span class="c">大豆</span><span class="c">芝麻</span></div>
+<div class="r"><div><b>過敏原嚴格模式</b><div class="m">開啟時，過敏原未確認的餐點不推薦</div></div><div style="display:flex;align-items:center;gap:8px"><b>開</b><div class="sw"></div></div></div></div>
+<div class="sec"><div class="r"><b>午餐預算上限</b><b style="font-size:18px">NT$ 200</b></div>
+<div style="display:flex;gap:8px"><span class="c">150</span><span class="c on">200 ✓</span><span class="c">250</span><span class="c">其他金額</span></div>
+<div class="m">之後可在首頁隨時調整</div></div>
+<div class="sec"><div class="r"><div><div class="m">目前位置</div><b>新興區（調解會附近）</b></div><button class="b">變更 ›</button></div></div>
+<button class="b" style="width:100%;text-align:left">更多設定（可稍後再設）　▽<br><span class="m">預設用餐情境、預設交通方式、其他外勤地點</span></button>
+</div>
+<div class="cta"><button class="b a">儲存並開始推薦</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

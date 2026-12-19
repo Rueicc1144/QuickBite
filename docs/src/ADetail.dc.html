@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>ADetail</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:960px"><div class="sb"><div class="lg">快行食客<span>平台管理後台</span></div><a class="on">入駐審核</a><a>合作店家</a><a>標註回報</a><div style="flex:1"></div><a>操作紀錄</a></div><div class="mn"><div class="tb"><b style="font-size:18px">審核申請　AP-[####]</b><div class="fl"><span class="tx">[管理員姓名]・審核員</span><button class="b">登出</button></div></div><div class="ct"><div class="fl"><button class="b">‹ 回審核列表</button><span class="g">待審核</span></div><div class="g11" style="align-items:start"><div style="display:flex;flex-direction:column;gap:16px"><div class="pn"><b>店家資料</b><div class="f"><span>店名</span><span>[店名]</span></div><div class="f"><span>統一編號</span><span>[8 碼]　<span class="ok2">格式正確</span></span></div><div class="f"><span>負責人</span><span>[姓名]</span></div><div class="f"><span>地址</span><span>[地址]</span></div><div class="f"><span>聯絡</span><span>[電話]・[email]</span></div></div><div class="pn"><b>地圖定位核對</b><div class="i" style="height:150px">地圖：申請地址大頭針與街景</div><div class="tx">定位偏差超過 [N] 公尺請退回補件</div></div></div><div style="display:flex;flex-direction:column;gap:16px"><div class="pn"><b>證明文件</b><div class="r"><span>營業登記證明</span><button class="b">預覽</button></div><div class="r"><span>店面照片</span><button class="b">預覽</button></div></div><div class="pn"><b>審核檢查表</b><div class="r" style="min-height:40px"><span>☐ 營業登記上的店名與統編和申請一致</span></div><div class="r" style="min-height:40px"><span>☐ 地址與定位相符</span></div><div class="r" style="min-height:40px"><span>☐ 店面照片與店名相符</span></div><div class="r" style="min-height:40px"><span>☐ 已勾選合作條款與過敏原責任聲明</span></div></div><div class="pn"><b>審核決定</b><div class="f"><span>備註／退回或補件原因（會寄給店家）</span></div><div class="fl"><button class="b a">通過並開通後台</button><button class="b">要求補件</button><button class="b">退回申請</button></div><div class="tx">通過後系統寄送開通連結；所有決定會寫入操作紀錄</div></div></div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":960}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

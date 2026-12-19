@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MMenu</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:800px"><div class="sb"><div class="lg">快行食客<span>店家後台</span></div><a>總覽</a><a>訂單管理</a><a class="on">餐點管理</a><a>統計分析</a><a>店家設定</a><div style="flex:1"></div><a>說明與客服</a></div><div class="mn"><div class="tb"><b style="font-size:18px">餐點管理</b><div class="fl"><div class="fl"><span class="tx">接單中</span><div class="sw"></div></div><span class="tx">[店名]・[店長姓名]</span><button class="b">登出</button></div></div><div class="ct"><div class="fl"><div class="f" style="width:280px"><span>搜尋餐點</span></div><span class="c on">全部 [N]</span><span class="c">標註未完成 [N]</span><span class="c">已下架 [N]</span><div style="flex:1"></div><button class="b">匯入 CSV</button><button class="b a">＋ 新增餐點</button></div><table class="t"><tr><th></th><th>餐點</th><th>價格</th><th>上架</th><th>過敏原標註</th><th>標註來源</th><th></th></tr><tr><td><div class="i" style="width:48px;height:36px">圖</div></td><td><b>[餐點名稱]</b></td><td>NT$[價]</td><td><div class="sw" style=""></div></td><td><span class="ok2">✓ 7 項已確認</span></td><td>店家確認・[日期]</td><td><button class="b">編輯</button></td></tr><tr><td><div class="i" style="width:48px;height:36px">圖</div></td><td><b>[餐點名稱]</b></td><td>NT$[價]</td><td><div class="sw" style=""></div></td><td><span class="g">？ 2 項未確認</span></td><td>團隊標註・[日期]</td><td><button class="b">編輯</button></td></tr><tr><td><div class="i" style="width:48px;height:36px">圖</div></td><td><b>[餐點名稱]</b></td><td>NT$[價]</td><td><div class="sw" style="background:#bbb"></div></td><td><span class="ok2">✓ 7 項已確認</span></td><td>店家確認・[日期]</td><td><button class="b">編輯</button></td></tr><tr><td><div class="i" style="width:48px;height:36px">圖</div></td><td><b>[餐點名稱]</b></td><td>NT$[價]</td><td><div class="sw" style=""></div></td><td><span class="g">？ 5 項未確認</span></td><td>團隊標註・[日期]</td><td><button class="b">編輯</button></td></tr></table><div class="tx">「未確認」的餐點，對設定了該過敏原的客人預設不顯示。店家確認後，來源會改為「店家確認」。</div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

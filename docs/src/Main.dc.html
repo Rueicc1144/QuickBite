@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>首頁：餐點列表</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><div><div class="m">目前位置</div><b>新興區（調解會附近）</b></div><div style="display:flex;gap:8px"><button class="b">搜尋</button><button class="b">切換</button></div></div>
+<div class="n" style="top:17px;right:170px">1</div>
+<div style="display:flex;gap:8px;padding:10px 16px;overflow:hidden"><span class="c">排除：甲殼類 ▽</span><span class="c">預算 ≤200 ▽</span><span class="c on">目標：減脂 ▽</span></div>
+<div class="n" style="top:70px">2</div>
+<div class="r" style="padding:0 16px"><div class="m">[N] 份餐點符合條件<br>已隱藏 [M] 份（過敏原或營養未確認）</div><span class="c">排序：推薦 ▽</span></div>
+<div class="bd" style="flex:none;padding-top:8px">
+<div class="sc" style="height:277px"><div class="i" style="height:130px"><span class="g d">高蛋白・低熱量</span><span style="margin:auto">餐點圖片</span></div>
+<div class="r"><b style="font-size:16px">[餐點名稱]</b><b style="font-size:16px">NT$[價]</b></div>
+<div class="m">蛋白質 [x]g　[kcal]　<span class="ok">✓ 不含甲殼類</span></div>
+<div><span class="c">[店名]・步行 2 分 ›</span></div></div>
+<div class="n" style="top:230px">3</div>
+<div style="display:flex;gap:8px;height:236px">
+<div class="sc" style="flex:1"><div class="i" style="height:72px">餐點圖片</div><b>[餐點名稱]</b><div class="m">NT$[價]　蛋白質 [x]g</div><div><span class="c">[店名] ›</span></div></div>
+<div class="sc" style="flex:1"><div class="i" style="height:72px">餐點圖片</div><b>[餐點名稱]</b><div class="m">NT$[價]　蛋白質 [x]g</div><div><span class="c">[店名] ›</span></div></div></div>
+<div class="n" style="top:500px">4</div>
+</div>
+<div style="flex:1"></div>
+<div class="v"><button class="on">首頁</button><button>訂單</button><button>我的設定</button></div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

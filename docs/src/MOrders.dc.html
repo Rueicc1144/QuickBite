@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>MOrders</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:800px"><div class="sb"><div class="lg">快行食客<span>店家後台</span></div><a>總覽</a><a class="on">訂單管理</a><a>餐點管理</a><a>統計分析</a><a>店家設定</a><div style="flex:1"></div><a>說明與客服</a></div><div class="mn"><div class="tb"><b style="font-size:18px">訂單管理</b><div class="fl"><div class="fl"><span class="tx">接單中</span><div class="sw"></div></div><span class="tx">[店名]・[店長姓名]</span><button class="b">登出</button></div></div><div class="ct"><div class="fl"><div class="s" style="width:520px"><button class="on">新訂單 (2)</button><button>處理中 (3)</button><button>待取餐 (1)</button><button>已完成</button></div><div style="flex:1"></div><div class="f" style="width:240px"><span>搜尋取餐碼或單號</span></div></div><table class="t"><tr><th>單號</th><th>餐點</th><th>取餐碼</th><th>預計到店</th><th>顧客備註</th><th>狀態</th><th>操作</th></tr><tr><td><b>QB[####]</b></td><td>[餐點名稱] ×2</td><td>A27</td><td>[12:15]</td><td><span class="g">⚠ 甲殼類過敏</span></td><td><span class="g">新訂單</span></td><td><button class="b a">接單</button> <button class="b">拒單</button></td></tr><tr><td><b>QB[####]</b></td><td>[餐點名稱] ×1</td><td>A28</td><td>[12:20]</td><td>—</td><td><span class="g">新訂單</span></td><td><button class="b a">接單</button> <button class="b">拒單</button></td></tr><tr><td><b>QB[####]</b></td><td>[餐點名稱] ×1</td><td>A25</td><td>[12:05]</td><td><span class="g">⚠ 堅果過敏</span></td><td><span class="g">處理中</span></td><td><button class="b a">備妥，通知取餐</button></td></tr></table><div class="pn"><b>訂單詳情　QB[####]</b><div class="g3"><div><div class="tx">用餐方式</div>個人外帶</div><div><div class="tx">餐點</div>[餐點名稱] ×2　NT$[N]</div><div><div class="tx">過敏提醒</div><span class="g">甲殼類過敏：請確認餐點不含此成分</span></div></div><div class="tx">拒單需選擇原因（售完／打烊／其他），顧客會收到通知。客人進度由店家按鈕更新，顧客端才會顯示「製作中／可取餐」</div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>調整篩選</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div style="height:90px;background:rgba(39,48,58,.55)"></div>
+<div style="flex:1;background:#fff;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:12px;margin-top:-16px">
+<div class="r"><b style="font-size:18px">調整篩選</b><button class="b">重設</button></div>
+<div class="sec"><b>我的過敏原（可複選）</b><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="c on">甲殼類 ✓</span><span class="c">魚</span><span class="c">蛋</span><span class="c">堅果</span><span class="c">麩質</span><span class="c">乳製品</span><span class="c">大豆</span><span class="c">芝麻</span></div></div>
+<div class="sec"><b>預算（單份上限）</b><div style="display:flex;flex-wrap:wrap;gap:8px"><span class="c">150</span><span class="c on">200</span><span class="c">250</span><span class="c">300</span><span class="c">自訂</span></div></div>
+<div class="sec"><b>飲食目標</b><div class="s"><button class="on">減脂</button><button>增肌</button><button>不限</button></div><div class="m">減脂：每餐熱量 ≤ [N] kcal、蛋白質 ≥ [N] g，依「蛋白質÷熱量」排序。增肌：蛋白質 ≥ [N] g。不限：不用營養篩選</div><div class="f"><span>每餐熱量上限</span><span>[600] kcal ▽</span></div></div>
+<div class="sec"><div class="r"><div><b>只看收藏店家</b></div><div class="sw" style="background:#bbb"></div></div>
+<div class="r"><div><b>隱藏未確認的餐點</b><div class="m">過敏原未確認、或營養未標示（選了目標時）。關閉後會顯示「？」的餐點，請自行判斷</div></div><div class="sw"></div></div></div>
+<div style="flex:1"></div>
+<button class="b a">套用，顯示 [N] 份餐點</button></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

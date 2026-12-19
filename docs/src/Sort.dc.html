@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Sort</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative"><div style="height:200px;background:rgba(39,48,58,.55)"></div><div style="flex:1;background:#fff;border-radius:16px 16px 0 0;padding:16px;display:flex;flex-direction:column;gap:8px;margin-top:-16px"><div class="r"><b style="font-size:18px">排序方式</b><button class="b">關閉</button></div><div class="f" style="color:#222;border-color:#A63F1F"><span>● 推薦（預設）</span><span class="m">依你的目標、評價與距離</span></div><div class="f" style="color:#222;"><span>○ 最近</span><span class="m">步行時間由少到多</span></div><div class="f" style="color:#222;"><span>○ 價格低到高</span><span class="m"></span></div><div class="f" style="color:#222;"><span>○ 蛋白質高到低</span><span class="m"></span></div><div class="f" style="color:#222;"><span>○ 熱量低到高</span><span class="m">未標示者排後面</span></div><div class="f" style="color:#222;"><span>○ 評價高到低</span><span class="m"></span></div><div class="m">排序不會改變篩選條件，被隱藏的餐點仍然隱藏</div><div style="flex:1"></div><button class="b a">套用</button></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

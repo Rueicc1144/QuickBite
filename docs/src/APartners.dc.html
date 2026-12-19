@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>APartners</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:800px"><div class="sb"><div class="lg">快行食客<span>平台管理後台</span></div><a>入駐審核</a><a class="on">合作店家</a><a>標註回報</a><div style="flex:1"></div><a>操作紀錄</a></div><div class="mn"><div class="tb"><b style="font-size:18px">合作店家</b><div class="fl"><span class="tx">[管理員姓名]・審核員</span><button class="b">登出</button></div></div><div class="ct"><div class="fl"><div class="f" style="width:280px"><span>搜尋店名</span></div><span class="c on">全部 [N]</span><span class="c">合作中 [N]</span><span class="c">已暫停 [N]</span><span class="c">標註未完成 [N]</span><div style="flex:1"></div><button class="b">匯出名單</button></div><table class="t"><tr><th>店名</th><th>狀態</th><th>過敏原標註完整度</th><th>餐點數</th><th>本月訂單</th><th></th></tr><tr><td><b>[店名]</b></td><td><span class="ok2">合作中</span></td><td><span class="ok2">✓ [N]% 已確認</span></td><td>[N]</td><td>[N]</td><td><button class="b">管理</button></td></tr><tr><td><b>[店名]</b></td><td><span class="ok2">合作中</span></td><td><span class="g">？ [N]% 已確認</span></td><td>[N]</td><td>[N]</td><td><button class="b">管理</button></td></tr><tr><td><b>[店名]</b></td><td><span class="g">已暫停</span></td><td><span class="ok2">✓ [N]% 已確認</span></td><td>[N]</td><td>[N]</td><td><button class="b">管理</button></td></tr></table><div class="pn"><b>暫停合作（選取店家後）</b><div class="g3"><div class="f"><span>原因</span><span>▽</span></div><div class="f"><span>備註</span></div><button class="b">確認暫停</button></div><div class="tx">暫停後顧客端不再顯示該店；進行中的訂單需先處理完。所有操作寫入操作紀錄</div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":800}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

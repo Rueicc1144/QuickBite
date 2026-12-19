@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>NoLocation</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative"><div class="h"><div><div class="m">目前位置</div><b>尚未取得</b></div><button class="b">切換</button></div><div class="bd empty" style="align-items:center;text-align:center;justify-content:center"><div class="i" style="width:120px;height:120px">插圖</div><b style="font-size:18px">需要位置才能算步行時間</b><div class="m">我們只在你使用 App 時取得位置，用來顯示附近餐點與步行時間</div><button class="b a" style="width:100%">開啟定位權限</button><button class="b" style="width:100%">手動選擇常用地點</button><button class="b" style="width:100%">輸入下一個案件的地址</button><div class="m">不開啟定位也能使用，步行時間會以你選的地點計算</div></div><div style="flex:1"></div><div class="v"><button class="on">首頁</button><button>訂單</button><button>我的設定</button></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

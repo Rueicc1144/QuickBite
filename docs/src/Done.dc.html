@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>取餐完成</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="p" style="height:844px;position:relative">
+<div class="h"><b>取餐完成</b><span></span></div>
+<div class="bd" style="align-items:stretch">
+<div class="i" style="width:96px;height:96px;margin:16px auto 0">完成圖示</div>
+<b style="font-size:20px;text-align:center">用餐愉快！</b>
+<div class="sec"><b>這家店怎麼樣？</b><div class="r" style="justify-content:center;gap:4px"><button class="b" style="width:48px;padding:0">★</button><button class="b" style="width:48px;padding:0">★</button><button class="b" style="width:48px;padding:0">★</button><button class="b" style="width:48px;padding:0">★</button><button class="b" style="width:48px;padding:0">☆</button></div></div>
+<div class="sec"><b>餐點的過敏原標註正確嗎？</b><div class="m">幫我們把資料變準，也保護下一位使用者</div>
+<div class="s"><button>正確</button><button>有誤或不確定</button></div>
+<div class="f"><span>說明（選填）</span></div></div>
+<button class="b a">送出回饋</button><button class="b">略過，回首頁</button>
+</div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>AReports</title>
+<script src="./support.js"></script>
+<link rel="stylesheet" href="./wf.css">
+<link rel="stylesheet" href="./wfw.css">
+</head>
+<body>
+<x-dc>
+<helmet>
+<style>body{margin:0}</style>
+</helmet>
+<div class="w" style="height:900px"><div class="sb"><div class="lg">快行食客<span>平台管理後台</span></div><a>入駐審核</a><a>合作店家</a><a class="on">標註回報</a><div style="flex:1"></div><a>操作紀錄</a></div><div class="mn"><div class="tb"><b style="font-size:18px">過敏原標註回報</b><div class="fl"><span class="tx">[管理員姓名]・審核員</span><button class="b">登出</button></div></div><div class="ct"><div class="tx">顧客在取餐後回報「過敏原標註有誤或不確定」，優先處理含「含有」與「不含」被質疑的項目</div><div class="fl"><div class="s" style="width:420px"><button class="on">待處理 (4)</button><button>處理中</button><button>已處理</button></div></div><table class="t"><tr><th>店家</th><th>餐點</th><th>被質疑的過敏原</th><th>回報數</th><th>狀態</th><th></th></tr><tr><td>[店名]</td><td><b>[餐點名稱]</b></td><td>甲殼類（標註：不含）</td><td>[N] 則</td><td><span class="g">待處理</span></td><td><button class="b a">處理</button></td></tr><tr><td>[店名]</td><td><b>[餐點名稱]</b></td><td>大豆（標註：含有）</td><td>[N] 則</td><td><span class="g">待處理</span></td><td><button class="b a">處理</button></td></tr><tr><td>[店名]</td><td><b>[餐點名稱]</b></td><td>麩質（標註：未確認）</td><td>[N] 則</td><td><span class="g">待處理</span></td><td><button class="b a">處理</button></td></tr></table><div class="pn"><b>處理　[餐點名稱]</b><div class="g11"><div><div class="tx">目前標註</div>甲殼類：不含　<span class="tx">來源：團隊標註・[日期]</span></div><div><div class="tx">顧客說明（匿名）</div>[說明文字]</div></div><div class="fl"><button class="b a">改為「未確認」並通知店家複核</button><button class="b">確認標註無誤，結案</button><button class="b">更正標註</button></div><div class="tx">有人回報就先改成「未確認」並隱藏，寧可少顯示也不誤導過敏的顧客</div></div></div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1280,"height":900}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>
