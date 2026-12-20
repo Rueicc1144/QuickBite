@@ -21,7 +21,12 @@ _load_env()
 import dash  # noqa: E402
 from dash import Input, Output, dcc, html  # noqa: E402
 
-from components.state import CUSTOMERS, DEFAULT_PREFS, current_user_id  # noqa: E402
+from components.state import CUSTOMERS, DEFAULT_PREFS, ORDERS, current_user_id  # noqa: E402
+
+# 資料庫是空的時候產生過去 30 天的模擬歷史資料（services/seed.py）；QB_SEED=0 可關閉，展示全新狀態
+if os.environ.get("QB_SEED", "1") != "0":
+    from services.seed import seed_if_empty  # noqa: E402
+    seed_if_empty(ORDERS.db_path)
 
 app = dash.Dash(
     __name__,
