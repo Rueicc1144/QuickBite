@@ -81,7 +81,7 @@ def _alternatives(o, prefs):
 def _feedback(o):
     """⑭ 取餐完成與回饋：星等、過敏原標註是否正確（有誤會送到平台的標註回報）。"""
     review = ORDERS.get_review(o["order_id"])
-    head = [html.Div("完成圖示", className="i hero-sm center-block"),
+    head = [html.Img(src="/assets/done_hero.svg", alt="", className="hero-icon center-block"),
             html.B("用餐愉快！", className="title center"),
             html.Div(f"取餐碼 {o['pickup_code']} 已核銷。", className="m center")]
     if review:

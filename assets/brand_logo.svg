@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="快行食客">
+  <!-- 品牌標誌：一碗健康餐加上代表「快行」的速度線 -->
+  <rect width="96" height="96" rx="22" fill="#A63F22"/>
+  <g stroke="#F3D9C9" stroke-width="4" stroke-linecap="round">
+    <line x1="12" y1="44" x2="24" y2="44"/>
+    <line x1="8" y1="54" x2="22" y2="54"/>
+    <line x1="14" y1="64" x2="26" y2="64"/>
+  </g>
+  <path d="M30 46 h52 a26 26 0 0 1 -52 0 z" fill="#FFFFFF"/>
+  <rect x="38" y="74" width="36" height="6" rx="3" fill="#FFFFFF"/>
+  <circle cx="46" cy="40" r="7" fill="#7FB069"/>
+  <circle cx="58" cy="36" r="8" fill="#9CC57F"/>
+  <ellipse cx="70" cy="41" rx="8" ry="5.5" fill="#F2B880"/>
+  <path d="M56 22 q4 -6 0 -12 M66 24 q4 -6 0 -12" stroke="#F3D9C9" stroke-width="3" fill="none" stroke-linecap="round"/>
+</svg>

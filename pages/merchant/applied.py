@@ -21,7 +21,7 @@ def _status(app):
                              className="r"))
     title = {"reviewing": "申請已送出，審核中", "need_docs": "需要補件", "approved": "審核通過！",
              "rejected": "申請未通過"}[status]
-    out = [html.Div("送出圖示", className="i hero-sm"), html.B(title, style={"fontSize": "20px"}),
+    out = [html.Img(src="/assets/applied_hero.svg", alt="", className="hero-icon"), html.B(title, style={"fontSize": "20px"}),
            html.Div(f"申請編號 {app['app_id']}。審核結果會顯示在這裡。", className="tx"),
            html.Div([html.B("審核進度"), *rows], className="pn")]
     if status == "approved":

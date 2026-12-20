@@ -22,7 +22,7 @@ def layout(next=None, **_):  # noqa: A002 - 網址參數名稱
         dcc.Location(id="lg-go", refresh=True),
         html.Div([html.B("快行食客"), dcc.Link("以訪客逛逛", href="/", className="b")], className="h"),
         html.Div([
-            html.Div("Logo", className="i", style={"width": "88px", "height": "88px", "margin": "0 auto"}),
+            html.Img(src="/assets/brand_logo.svg", alt="快行食客", className="brand-logo center-block"),
             html.B("登入或註冊", className="title center"),
             html.Div("午休也能放心吃", className="m center"),
             html.Div("下單前需要登入；訪客時設定的過敏原與偏好，登入後會合併到帳號，不會遺失。", className="m center")
