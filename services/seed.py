@@ -278,6 +278,12 @@ def _seed_back_office(rng: random.Random, db_path: str, now: datetime) -> None:
     for d in (14, 5, 3):
         login(d, 17)
 
+    # 操作紀錄依寫入順序顯示：模擬時是分批寫的，這裡改成依時間先後重新編號（只在建立初始資料時做一次）
+    with sqlite3.connect(db_path) as c:
+        rows = c.execute("SELECT actor, action, target, detail, at FROM audit_logs ORDER BY at, log_id").fetchall()
+        c.execute("DELETE FROM audit_logs")
+        c.executemany("INSERT INTO audit_logs (actor, action, target, detail, at) VALUES (?,?,?,?,?)", rows)
+
 
 def seed_if_empty(db_path: str | Path, now: datetime | None = None) -> dict | None:
     """資料庫沒有任何訂單、申請、回報與操作紀錄時，產生模擬歷史資料。已有資料就不動。"""

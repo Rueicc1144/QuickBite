@@ -75,3 +75,5 @@ def test_back_office_records(seeded):
     assert any(a["overdue"] for a in seeded["admin"].list_applications())   # 超過 3 個工作天未處理
     actions = {r["action"] for r in seeded["admin"].audit()}
     assert {"登入管理後台", "要求補件", "退回入駐申請", "處理標註回報"} <= actions
+    times = [r["at"] for r in seeded["admin"].audit()]
+    assert times == sorted(times, reverse=True)   # 新的在上面，時間順序不會亂
