@@ -11,7 +11,7 @@ from components import ui
 from dataclasses import replace
 
 from components.contact import call_button, contact_info, nav_button
-from components.state import ADMIN, ORDERS, PICKUP_KEY, current_user_id, location_of, to_prefs
+from components.state import ADMIN, MERCHANT, ORDERS, PICKUP_KEY, current_user_id, location_of, to_prefs
 from services.pickup import make_token, qr_data_uri
 from services import catalog as cat
 from services.filtering import list_dishes
@@ -130,6 +130,12 @@ def render(_n, order_id, _msg, _fb, prefs):
     return _render(o, prefs), o["status"] in TERMINAL   # 訂單結束後停止輪詢，避免回饋表單被重畫
 
 
+def _seat_hold_text(store_id):
+    """內用席位的遲到緩衝，從顧客填的到店時間起算，分鐘數由店家設定。"""
+    minutes = int(MERCHANT.get_settings(store_id)["seat_hold_min"])
+    return f"超過預計到店時間，席位保留 {minutes} 分鐘" if minutes else "超過預計到店時間，席位不保留"
+
+
 def _render(o, prefs):
     order_id = o["order_id"]
     store = cat.get_store(o["store_id"])
@@ -181,7 +187,7 @@ def _render(o, prefs):
                   html.Div("到店出示取餐碼或 QR 領取，不用現場點餐與結帳", className="m center")]
         if o["scenario"] == "商務內用":
             pickup.append(html.Div(f"商務內用：{o['arrival_time']} 到店・{o['party_size']} 位。"
-                                   "席位保留 15 分鐘，報取餐碼即可入座", className="m center"))
+                                   f"{_seat_hold_text(o['store_id'])}，報取餐碼即可入座", className="m center"))
         if o["scenario"] == "送至客戶處":
             pickup.append(html.Div(f"送至客戶處：{o['address']}", className="m center"))
         if status == "ready":

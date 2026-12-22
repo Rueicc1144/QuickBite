@@ -54,7 +54,7 @@ def layout(**_):
             html.Div([
                 html.B("接單設定"),
                 html.Div("暫停接單：用上方的「接單中」開關，切換後立即生效，顧客端會顯示「今日暫停接單」。", className="tx"),
-                html.Div([html.Div([html.B("商務內用席位保留"), html.Div("到店後保留席位的分鐘數", className="tx")]),
+                html.Div([html.Div([html.B("商務內用席位保留"), html.Div("超過預計到店時間後，席位再保留幾分鐘", className="tx")]),
                           html.Div([dcc.Input(id="mst-hold", type="number", min=0, max=60, value=s["seat_hold_min"],
                                               className="f input num"), html.Span("分")], className="fl")],
                          className="r"),
