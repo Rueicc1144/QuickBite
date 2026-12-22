@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="需要位置">
+  <!-- 需要位置才能算步行時間：地圖、步行路線與定位大頭針 -->
+  <rect width="96" height="96" rx="20" fill="#F3EDE4"/>
+  <ellipse cx="48" cy="82" rx="34" ry="4" fill="#E2D6C3"/>
+  <polygon points="12,42 36,34 36,72 12,80" fill="#FFFFFF"/>
+  <polygon points="36,34 60,42 60,80 36,72" fill="#DCE1E5"/>
+  <polygon points="60,42 84,34 84,72 60,80" fill="#FFFFFF"/>
+  <polygon points="12,42 36,34 60,42 84,34 84,72 60,80 36,72 12,80" fill="none" stroke="#27303A" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="23" cy="67" r="4" fill="#7FB069"/>
+  <path d="M29 65 q12 -8 27 -3" fill="none" stroke="#A63F22" stroke-width="3" stroke-dasharray="1 6" stroke-linecap="round"/>
+  <path d="M60 60 C52 47 45 40 45 29 a15 15 0 0 1 30 0 C75 40 68 47 60 60 z" fill="#A63F22" stroke="#F3EDE4" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="60" cy="29" r="6" fill="#FFFFFF"/>
+</svg>

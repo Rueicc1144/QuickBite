@@ -90,7 +90,7 @@ layout = html.Div([
 def _no_location():
     """⑳ 例外：定位未開啟（C08）。"""
     return html.Div([
-        html.Div("插圖", className="i", style={"width": "120px", "height": "120px"}),
+        html.Img(src="/assets/location_hero.svg", alt="", className="hero-icon"),
         html.B("需要位置才能算步行時間", style={"fontSize": "18px"}),
         html.Div("我們只在你使用 App 時取得位置，用來顯示附近餐點與步行時間", className="m"),
         html.Button("開啟定位權限", id={"type": "gps-retry", "n": 0}, className="b a wide", n_clicks=0),
@@ -145,7 +145,7 @@ def _empty_state(p: Prefs, loc: dict, reason: str):
                                        id={"type": "relax", "what": "unlabeled", "value": 1},
                                        className="b wide", n_clicks=0))
     return html.Div([
-        html.Div("插圖", className="i", style={"width": "120px", "height": "120px"}),
+        html.Img(src="/assets/empty_hero.svg", alt="", className="hero-icon"),
         html.B("沒有符合條件的餐點", style={"fontSize": "18px"}),
         html.Div(msg, className="m"),
         *actions,

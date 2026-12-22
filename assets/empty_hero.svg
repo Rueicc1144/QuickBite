@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="沒有符合條件的餐點">
+  <!-- 沒有符合條件的餐點：空的餐盒與放大鏡 -->
+  <rect width="96" height="96" rx="20" fill="#F3EDE4"/>
+  <ellipse cx="44" cy="77" rx="32" ry="5" fill="#E2D6C3"/>
+  <rect x="12" y="32" width="64" height="42" rx="8" fill="#27303A"/>
+  <rect x="17" y="37" width="30" height="32" rx="4" fill="#FFFFFF" stroke="#C8CED4" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="51" y="37" width="20" height="14" rx="3" fill="#FFFFFF" stroke="#C8CED4" stroke-width="2" stroke-dasharray="4 3"/>
+  <rect x="51" y="55" width="20" height="14" rx="3" fill="#FFFFFF" stroke="#C8CED4" stroke-width="2" stroke-dasharray="4 3"/>
+  <path d="M73 67 l10 11" stroke="#F3EDE4" stroke-width="12" stroke-linecap="round"/>
+  <path d="M73 67 l10 11" stroke="#A63F22" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="63" cy="55" r="16" fill="#FFFFFF" stroke="#F3EDE4" stroke-width="9"/>
+  <circle cx="63" cy="55" r="15" fill="#FFFFFF" stroke="#A63F22" stroke-width="4"/>
+  <path d="M57 55 h12" stroke="#27303A" stroke-width="3.5" stroke-linecap="round"/>
+</svg>
