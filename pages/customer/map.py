@@ -19,7 +19,10 @@ PIN_SIZE = [64, 36]  # 所有大頭針同一尺寸，不用大小表示好壞
 def _pin(store, selected):
     cls = "pin on" if selected else "pin"
     return dl.DivMarker(
-        id={"type": "pin", "store": store["store_id"]},
+        # dash-leaflet 只在建立圖釘時讀取 iconOptions，之後改 class 不會重畫；
+        # 所以把選取狀態放進 id，狀態改變時會重新建立這顆圖釘，顏色才會更新
+        id={"type": "pin", "store": store["store_id"], "on": int(selected)},
+        zIndexOffset=1000 if selected else 0,   # 選中的圖釘不被旁邊的蓋住
         position=[store["lat"], store["lng"]],
         iconOptions={"html": f'<div class="{cls}">{ui.rating_text(store["rating"])}</div>',
                      "className": "pin-wrap", "iconSize": PIN_SIZE, "iconAnchor": [32, 18]},
@@ -96,7 +99,7 @@ def render(selected, prefs):
 
 
 @callback(Output("map-selected", "data"),
-          Input({"type": "pin", "store": ALL}, "n_clicks"),
+          Input({"type": "pin", "store": ALL, "on": ALL}, "n_clicks"),
           Input({"type": "nocoord", "store": ALL}, "n_clicks"),
           State("map-selected", "data"), prevent_initial_call=True)
 def select(_pins, _nocoord, current):
@@ -107,7 +110,7 @@ def select(_pins, _nocoord, current):
 
 
 @callback(Output("map-tap", "data"),
-          Input({"type": "pin", "store": ALL}, "n_clicks"), Input({"type": "nocoord", "store": ALL}, "n_clicks"),
+          Input({"type": "pin", "store": ALL, "on": ALL}, "n_clicks"), Input({"type": "nocoord", "store": ALL}, "n_clicks"),
           State("map-tap", "data"), prevent_initial_call=True)
 def count_tap(_pins, _nocoord, n):
     if not ctx.triggered or not ctx.triggered[0]["value"]:
